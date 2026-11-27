@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PianoMaster – Luyện đàn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: phòng tập ấm, gọn, như một gia sư kiên nhẫn
+   IDEA: giá nhạc của đàn piano – tờ nhạc in thật trên giá, phím đàn bên dưới
+   PICTURE: khuông nhạc kép khắc in chuẩn (VexFlow) + bàn phím lớn sáng theo tay
+   COLOUR and TYPE: gỗ mun #17120e, giấy trắng, tay phải xanh lá, tay trái cam; Sora + DM Sans
+   LAYOUT: điều khiển → giá nhạc → bàn phím → kiểm tra/sửa → quét AI → thư viện → kết quả */
+:root{color-scheme:light dark;--bg:light-dark(#f7f2e8,#14100c);--card:light-dark(#fffdf8,#1f1913);--ink:light-dark(#1b1510,#f3ece0);--mute:light-dark(#6f6357,#a89a8a);--line:light-dark(#e3d9c8,#3a3027);--wood:#17120e;--R:#1fae5b;--L:#ff7a45;--ok:#16a05c;--bad:#e2343d;--blue:#2563d9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(24px,4vw,34px)/1.05 Sora,sans-serif;margin:0}
+h2{font:700 20px/1.2 Sora,sans-serif;margin:0 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 40px}
+header{margin-bottom:12px}
+.sub{color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
+select,button,input,textarea{font:inherit;font-size:16px}
+select,input[type=text],input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer;font-weight:500}
+button:disabled{opacity:.5;cursor:wait}
+button.pri{background:var(--wood);color:#f7f2e8;border-color:var(--wood)}
+:root:not([data-theme=light]) button.pri{background:light-dark(var(--wood),#f3ece0);color:light-dark(#f7f2e8,#17120e)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button.on{background:var(--wood);color:#f7f2e8}
+.tempo{display:flex;align-items:center;gap:8px}.tempo input{width:120px;accent-color:var(--blue)}
+.tempo b{font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;min-height:44px}
+.stand{margin-top:14px;background:var(--wood);border-radius:18px 18px 0 0;padding:14px 14px 0}
+.sheet{background:#fff;border-radius:10px;overflow-x:auto;overflow-y:hidden;position:relative;min-height:200px}
+.ttl{position:sticky;left:0;display:inline-block;padding:8px 12px 0;font:700 15px Sora,sans-serif;color:#1b1510}
+#svgbox svg{display:block}
+#svgbox .wait{padding:40px 16px;color:#6f6357}
+#svgbox svg text{font-family:"DM Sans",Arial,sans-serif}
+#svgbox .curR path,#svgbox .curR rect,#svgbox .curR text{fill:var(--R)!important;stroke:var(--R)!important}
+#svgbox .curL path,#svgbox .curL rect,#svgbox .curL text{fill:var(--L)!important;stroke:var(--L)!important}
+#svgbox .ok path,#svgbox .ok text{fill:var(--ok)!important;stroke:var(--ok)!important}
+#svgbox .miss path,#svgbox .miss text{fill:var(--bad)!important;stroke:var(--bad)!important}
+#svgbox .dim{opacity:.32}
+#svgbox .mhit{fill:transparent;cursor:pointer}#svgbox .mhit:hover{fill:rgba(37,99,217,.06)}
+#svgbox .msel{fill:rgba(37,99,217,.09)}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:#e9dfcf;padding:10px 4px;font-size:15px}
+.status b{color:#fff;font-variant-numeric:tabular-nums}
+.prog{flex:1 1 200px;height:8px;background:#3a3027;border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--R),var(--blue))}
+.msg{font-weight:700;color:#fff}.msg.bad{color:#ff9a9e}.msg.ok{color:#7ee2a8}
+.kbwrap{overflow-x:auto;background:var(--wood);border-radius:0 0 18px 18px;padding:0 14px 16px}
+.felt{height:6px;background:#a3262b;border-radius:3px 3px 0 0}
+.kb{position:relative;height:clamp(150px,24vw,200px);display:flex;user-select:none;-webkit-user-select:none;touch-action:none}
+.w{flex:1;background:linear-gradient(#fbf8ef,#efe9dc);border:1px solid #a59a8a;border-top:0;border-radius:0 0 6px 6px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:13px;color:#9b9183;font-weight:500}
+.b{position:absolute;top:0;height:62%;background:linear-gradient(#2a2420,#060504);border-radius:0 0 5px 5px;z-index:2;border:1px solid #000}
+.w.hR,.b.hR{background:var(--R)}.w.hL,.b.hL{background:var(--L)}.w.hR,.w.hL{color:#fff}
+.w[data-f]::before,.b[data-f]::before{content:attr(data-f);position:absolute;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;font:700 15px/26px Sora,sans-serif;text-align:center;background:#fff;color:#1b1510}
+.w[data-f]::before{bottom:34px}.b[data-f]::before{bottom:12px;width:22px;height:22px;line-height:22px;font-size:13px}
+.w.down{background:#d8d2c6}.b.down{background:#555}
+.w.good,.b.good{background:var(--ok)!important}.w.wrong,.b.wrong{background:var(--bad)!important}
+.w.auto,.b.auto{box-shadow:inset 0 -12px 0 rgba(37,99,217,.35)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid .card{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;min-height:32px;background:var(--bg)}
+.chip.bad{border-color:var(--bad);color:var(--bad)}.chip.ok{border-color:var(--ok);color:var(--ok)}
+.medit{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.medit input{width:100%;font:15px/1.3 ui-monospace,Menlo,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.imgs{display:flex;gap:10px;overflow-x:auto;margin-top:10px}
+.imgs img{height:150px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.imgs img.big{height:auto;max-width:100%;cursor:zoom-out}
+.scan{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start}
+.drop{border:2px dashed var(--line);border-radius:12px;min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:var(--mute);font-size:14px;position:relative;overflow:hidden;background:var(--bg)}
+.drop.over{border-color:var(--blue)}.drop img{max-width:100%;max-height:260px;display:block;border-radius:6px}
+#scanst{font-size:14px;color:var(--mute)}#scanst.bad{color:var(--bad)}#scanst.ok{color:var(--ok)}
+.log{font-size:14px;color:var(--mute);margin:8px 0 0;padding-left:18px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}
+textarea{width:100%;min-height:160px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:14px/1.5 ui-monospace,Menlo,monospace}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li .act{display:flex;gap:6px;flex-wrap:wrap}.li.on b{color:var(--blue)}
+.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{font:700 clamp(44px,8vw,60px)/1 Sora,sans-serif}.stars{font-size:28px;letter-spacing:4px;color:#e6a817}
+.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.rows div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.rows b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rows .g b{color:var(--ok)}.rows .r b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.help{color:var(--mute);font-size:14px}.help kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;font-size:13px}
+.empty{color:var(--mute);font-size:14px}
+@media(max-width:760px){.grid,.scan{grid-template-columns:minmax(0,1fr)}.rows{grid-template-columns:repeat(2,minmax(0,1fr))}.tempo input{width:90px}}
+.rot{display:none;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#2b231c;color:#f3ece0;font-size:14px}
+.sndtip{display:none;margin-top:8px;font-size:14px;color:var(--bad)}
+@media(orientation:portrait) and (pointer:coarse) and (max-width:700px){.rot{display:block}}
+@media(orientation:landscape) and (pointer:coarse){
+ .wrap{padding:max(env(safe-area-inset-top),4px) max(env(safe-area-inset-right),8px) 24px max(env(safe-area-inset-left),8px)}
+ header{display:none}
+ #ctl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #ctl::-webkit-scrollbar{display:none}
+ #ctl .bar{flex:none;flex-wrap:nowrap;gap:6px;padding:4px 6px;margin:0!important;border-radius:10px}
+ #ctl label.f,#ctl .f>.sub{font-size:0;gap:0}
+ #ctl button,#ctl select{min-height:38px;padding:0 10px;font-size:15px}
+ #ctl .chk{min-height:38px;font-size:13px}
+ #midi,#midisnd,#midist,label.chk:has(#midisnd){display:none}
+ .tempo input{width:90px}
+ .stand{margin-top:6px;padding:6px 6px 0;border-radius:12px 12px 0 0}
+ .status{padding:4px 2px;font-size:13px;gap:4px 12px}
+ .kbwrap{padding:0 6px 6px;border-radius:0 0 12px 12px}
+ .kb{height:34dvh;min-height:110px}
+ .w{font-size:11px;padding-bottom:4px}
+ .w[data-f]::before{bottom:18px;width:22px;height:22px;line-height:22px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>PianoMaster · Phòng luyện đàn</h1>
+<div class="sub">Bản nhạc in gọn như sách, có số ngón tay, chạy cùng bàn phím và chấm điểm từng nốt. Bài quét hoặc mở từ tệp được lưu vào thư viện để luyện tiếp lần sau.</div></header>
+
+<div id="ctl"><div class="bar" role="toolbar" aria-label="Chọn bài và chế độ">
+  <label class="f">Bài nhạc<select id="song"></select></label>
+  <button type="button" id="goscan">📷 Quét ảnh sheet</button>
+  <label class="file"><button type="button" tabindex="-1">📄 Mở MusicXML</button><input id="file" type="file" accept=".xml,.musicxml,.mxl" aria-label="Mở tệp MusicXML"></label>
+  <div class="f"><span class="sub">Chế độ</span><div class="seg" id="mode"><button data-v="listen">Nghe mẫu</button><button data-v="wait" class="on">Chờ đánh đúng</button><button data-v="timed">Theo nhịp</button></div></div>
+  <div class="f"><span class="sub">Tay luyện</span><div class="seg" id="hand"><button data-v="R" class="on">Phải</button><button data-v="L">Trái</button><button data-v="B">Cả hai</button></div></div>
+  <div class="f"><span class="sub">Tốc độ (nhịp/phút)</span><div class="tempo"><input id="bpm" type="range" min="20" max="220" value="90" aria-label="Tốc độ"><b id="bpmv">90</b></div></div>
+</div>
+<div class="bar" style="margin-top:8px">
+  <button class="pri" id="start">▶ Bắt đầu</button><button id="stop">■ Dừng</button><button id="reset">↺ Làm lại</button>
+  <label class="chk"><input type="checkbox" id="metro"> Máy đếm nhịp</label>
+  <label class="chk"><input type="checkbox" id="fing" checked> Số ngón tay</label>
+  <label class="f">Cỡ nốt<select id="zoom"><option value="0.85">Nhỏ</option><option value="1" selected>Vừa</option><option value="1.25">Lớn</option><option value="1.5">Rất lớn</option></select></label>
+  <label class="f">Chữ trên phím<select id="names"><option value="c">Chỉ C (C4…)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></label>
+  <button id="midi">🎹 Kết nối đàn MIDI</button>
+  <label class="chk"><input type="checkbox" id="midisnd"> Phát tiếng khi đánh MIDI</label>
+  <span class="sub" id="midist">Chưa kết nối MIDI</span>
+</div></div>
+
+<div class="stand"><div class="rot">↻ Xoay ngang điện thoại để khuông nhạc và bàn phím to, dễ nhìn hơn.</div>
+  <div class="sheet" id="sheet"><span class="ttl" id="stitle"></span><div id="svgbox"><p class="wait">Đang tải bộ vẽ nốt nhạc…</p></div></div>
+  <div class="status">
+    <span class="msg" id="msg">Chọn bài và bấm Bắt đầu</span>
+    <span>Nốt tiếp: <b id="next">–</b></span>
+    <span>Đúng <b id="cOk">0</b></span><span>Sai <b id="cBad">0</b></span><span>Lỡ <b id="cMiss">0</b></span>
+    <div class="prog" aria-label="Tiến độ"><i id="prog"></i></div><b id="pct">0%</b>
+  </div>
+  <div class="sndtip" id="sndtip">Không nghe tiếng? Trên iPhone, gạt nút im lặng ở cạnh máy sang chế độ có tiếng và tăng âm lượng, rồi chạm vào trang một lần.</div>
+</div>
+<div class="kbwrap" id="kbwrap"><div class="felt"></div><div class="kb" id="kb"></div></div>
+
+<div class="card" id="check">
+  <h2>Kiểm tra &amp; sửa bản nhạc</h2>
+  <div class="sub">Bấm vào một ô nhịp trên khuông để xem, nghe và sửa riêng ô đó. Đặt cạnh ảnh gốc để so từng ô.</div>
+  <div class="chips" id="errs"></div>
+  <div class="row"><button id="verify" disabled>🔍 AI soát lại với ảnh gốc</button><button id="savebtn">💾 Lưu vào thư viện</button><span class="sub" id="savest"></span></div>
+  <div id="medit"></div>
+  <div class="imgs" id="orig"></div>
+  <details id="edit"><summary>Sửa toàn bài (dạng chữ)</summary>
+    <p class="sub">Mỗi dòng là một ô nhịp: <b>tay phải | tay trái</b>. Nốt dạng <b>Tên+Quãng:Độ dài@Ngón</b>: <b>E4:1@3</b>, <b>F#4:0.5</b>, <b>Bb3:2</b>, hợp âm <b>C3+G3:2@5+1</b>, lặng <b>R:1</b>, nối sang nốt sau thêm <b>~</b>, chùm ba <b>1/3</b>. Nốt đen = 1.</p>
+    <div class="row"><label class="f">Tên bài<input type="text" id="eTitle"></label><label class="f">Số phách<input type="number" id="eBeats" min="1" max="16" style="width:80px"></label><label class="f">Loại phách<select id="eBt"><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label><label class="f">Hoá biểu<select id="eKey"></select></label><label class="f">Ô lấy đà (nốt đen)<input type="number" id="ePick" min="0" step="0.25" style="width:110px"></label></div>
+    <textarea id="eAll" spellcheck="false" style="margin-top:8px"></textarea>
+    <div class="row" style="margin-top:8px"><button id="eApply">↻ Áp dụng</button></div>
+  </details>
+</div>
+
+<div class="card scan" id="scancard">
+  <label class="drop" id="drop"><span id="droptxt">Bấm hoặc kéo ảnh sheet nhạc vào đây<br>(chụp thẳng, rõ, đủ sáng – tối đa 4 trang)</span><input id="img" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Chọn ảnh bản nhạc"></label>
+  <div>
+    <h2>Quét bản nhạc bằng AI</h2>
+    <p class="sub" style="margin:0">AI đọc từng ô nhịp của khuông trên (tay phải) và khuông dưới (tay trái), giữ số ngón tay in trên sheet, rồi tự soát lại hai lượt với ảnh gốc. Máy kiểm tra thêm tổng phách từng ô; ô nào lệch hiện đỏ để bạn sửa. Bài quét xong tự lưu vào thư viện.</p>
+    <div class="row" style="margin-top:10px"><button class="pri" id="scan" disabled>✨ Quét bằng AI</button><span id="scanst">Chưa chọn ảnh</span></div>
+    <ul class="log" id="scanlog"></ul>
+  </div>
+</div>
+
+<div class="card"><h2>Thư viện bài của bạn</h2><div class="sub" id="libst">Đang mở thư viện…</div><div id="lib"></div>
+ <div class="row" style="margin-top:12px"><button id="bk">⬇ Sao lưu thư viện</button><label class="file"><button type="button" tabindex="-1">⬆ Khôi phục từ tệp</button><input id="rs" type="file" accept=".json,application/json" aria-label="Khôi phục thư viện"></label></div></div>
+<div class="card"><h2>Cài đặt AI quét ảnh</h2>
+ <p class="sub" style="margin-top:0">Quét ảnh dùng khoá API Claude của bạn (tạo tại console.anthropic.com → API Keys, tính phí theo lượt dùng). Khoá chỉ lưu trong trình duyệt của máy này, không gửi đi đâu ngoài máy chủ của Anthropic.</p>
+ <div class="row"><label class="f" style="flex:1 1 260px">Khoá API<input type="password" id="aiKey" autocomplete="off" placeholder="sk-ant-..." style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px"></label>
+ <label class="f">Mô hình<select id="aiModel"><option value="claude-opus-5-5">Opus 5.5 – đọc chính xác nhất</option><option value="claude-sonnet-5-5">Sonnet 5.5 – nhanh, rẻ hơn</option></select></label>
+ <button class="pri" id="aiSave">Lưu khoá</button><button id="aiDel">Xoá khoá</button></div>
+ <div class="sub" id="aist" style="margin-top:6px"></div></div>
+
+<div class="grid">
+  <div class="card"><h2>Kết quả lượt luyện</h2><div id="result" class="empty">Chưa có kết quả. Luyện ở chế độ “Chờ đánh đúng” hoặc “Theo nhịp” để được chấm điểm.</div></div>
+  <div class="card"><h2>Lịch sử luyện tập</h2><div id="hist" class="empty">Chưa có lượt nào.</div></div>
+</div>
+<div class="card help">
+  <h2 style="color:var(--ink)">Cách luyện</h2>
+  <p><b>Số ngón tay</b>: 1 cái, 2 trỏ, 3 giữa, 4 áp út, 5 út – trên nốt cho tay phải, dưới nốt cho tay trái, và hiện trên phím cần đánh. Số đen là số in trên sheet, số xám là máy gợi ý.</p>
+  <p><b>Nghe mẫu</b>: máy đánh cả bài. <b>Chờ đánh đúng</b>: dừng ở từng nốt, nốt và phím cần đánh sáng lên (xanh = tay phải, cam = tay trái). <b>Theo nhịp</b>: chạy theo tốc độ, đếm vào 1 ô nhịp. Luyện một tay thì máy đánh tay kia.</p>
+  <p>Bàn phím máy tính: <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> = Đô → Đô cao, <kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd> phím đen, <kbd>Z</kbd>/<kbd>X</kbd> đổi quãng tám (đang ở <b id="octv">4</b>), <kbd>Space</kbd> bắt đầu/dừng.</p>
+  <p>Muốn chính xác tuyệt đối: xuất tệp MusicXML từ MuseScore (hoặc tải trên musescore.com) rồi bấm “Mở MusicXML” – tệp đọc đúng từng nốt và số ngón.</p>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NM=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const VN=['Đô','Đô#','Rê','Rê#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const STEPS='CDEFGAB',SEMI=[0,2,4,5,7,9,11],EPS=1e-3;
+const KEYN={'-7':'Cb','-6':'Gb','-5':'Db','-4':'Ab','-3':'Eb','-2':'Bb','-1':'F','0':'C','1':'G','2':'D','3':'A','4':'E','5':'B','6':'F#','7':'C#'};
+const KEYVN={'-7':'7 giáng (Dob trưởng)','-6':'6 giáng (Solb)','-5':'5 giáng (Rêb)','-4':'4 giáng (Lab)','-3':'3 giáng (Mib)','-2':'2 giáng (Sib)','-1':'1 giáng (Fa)','0':'Không dấu (Đô / La thứ)','1':'1 thăng (Sol)','2':'2 thăng (Rê)','3':'3 thăng (La)','4':'4 thăng (Mi)','5':'5 thăng (Si)','6':'6 thăng (Fa#)','7':'7 thăng (Đô#)'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isTrip=d=>{const x=d*3;return Math.abs(x-Math.round(x))<.02&&Math.abs(d*8-Math.round(d*8))>.02};
+const fmt=d=>isTrip(d)?Math.round(d*3)+'/3':String(+(+d).toFixed(4));
+const pd=s=>{s=String(s);if(s.includes('/')){const[a,b]=s.split('/').map(Number);return b?a/b:NaN}return +s};
+const ACC=['bb','b','','#','##'];
+const pname=n=>n.step+ACC[n.alter+2]+n.oct;
+const dia=n=>n.oct*7+STEPS.indexOf(n.step);
+
+/* ---------- Bài mẫu ---------- */
+const PRESETS=[
+ {title:'Ngôi sao lấp lánh (Twinkle)',beats:4,bt:4,bpm:90,R:'C4@1 C4 G4@4 G4 A4@5 A4 G4:2 F4@4 F4 E4@3 E4 D4@2 D4 C4:2@1 G4@5 G4 F4 F4 E4 E4 D4:2 G4@4 G4 F4 F4 E4 E4 D4:2 C4@1 C4 G4@4 G4 A4@5 A4 G4:2 F4@4 F4 E4@3 E4 D4@2 D4 C4:2@1',L:'C3:2@5 C3:2 F3:2@2 C3:2@5 F3:2@2 C3:2@5 G2:2 C3:2 C3:2 F3:2 C3:2 G2:2 C3:2 F3:2 C3:2 G2:2 C3:2 C3:2 F3:2 C3:2 F3:2 C3:2 G2:2 C3:2'},
+ {title:'Mary có chú cừu non',beats:4,bt:4,bpm:100,R:'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',L:'C3:4 C3:4 G2:4 C3:4 C3:4 C3:4 G2:4 C3:4'},
+ {title:'Khúc hoan ca (Ode to Joy)',beats:4,bt:4,bpm:100,R:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2',L:'C3:4 G2:4 C3:4 G2:4 C3:4 G2:4 C3:4 G2:2 C3:2'},
+ {title:'Jingle Bells (điệp khúc)',beats:4,bt:4,bpm:110,R:'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2',L:'C3+G3:4 C3+G3:4 C3+G3:4 C3+G3:4 F3+A3:4 C3+G3:4 D3+F#3:4 G2+D3:4'},
+ {title:'Für Elise (đoạn mở đầu)',beats:3,bt:8,bpm:120,q:4,pickup:2,R:'E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 R C4 E4 A4 B4:2 R E4 G#4 B4 C5:2 R E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 R C4 E4 A4 B4:2 R E4 C5 B4 A4:6',L:'R:8 A2 E3 A3 R:3 E2 E3 G#3 R:3 A2 E3 A3 R:3 R:6 A2 E3 A3 R:3 E2 E3 G#3 R:3 A2 E3 A3:4'}
+];
+
+/* ---------- Đọc chuỗi nốt ---------- */
+function pn(s){const m=String(s).match(/^([A-Ga-g])(##|bb|#|b|n)?(-?\d)$/);if(!m)return null;const step=m[1].toUpperCase(),alter={'#':1,'##':2,b:-1,bb:-2}[m[2]]||0,oct=+m[3];return{step,alter,oct,midi:(oct+1)*12+SEMI[STEPS.indexOf(step)]+alter}}
+function parseVoice(str,hand,t0,len,out,mi){
+ let t=0;const bad=[];
+ for(const tok of String(str||'').trim().split(/\s+/)){
+  if(!tok)continue;let s=tok,tie=false;if(s.endsWith('~')){tie=true;s=s.slice(0,-1)}
+  const at=s.indexOf('@'),main=at<0?s:s.slice(0,at),fs=at<0?'':s.slice(at+1);
+  const ci=main.indexOf(':'),p=ci<0?main:main.slice(0,ci),du=ci<0?1:pd(main.slice(ci+1));
+  if(!(du>0)){bad.push(tok);continue}
+  if(t>=len-EPS){t+=du;continue}
+  const d=Math.min(du,len-t);
+  if(p.toUpperCase()!=='R'){
+   const fl=fs?fs.split('+').map(x=>parseInt(x)||0):[];
+   const ps=p.split('+').map((x,i)=>({n:pn(x),f:fl[i]}));if(ps.some(x=>!x.n))bad.push(tok);
+   ps.filter(x=>x.n).sort((a,b)=>a.n.midi-b.n.midi).forEach(x=>{const o={...x.n,start:t0+t,dur:d,hand,m:mi,tie:tie&&d>=du-EPS};if(x.f>=1&&x.f<=5){o.f=x.f;o.given=1}out.push(o)});
+  }
+  t+=du;
+ }
+ return{sum:t,bad};
+}
+function mergeTies(notes){
+ notes.sort((a,b)=>a.start-b.start||a.midi-b.midi);const dead=new Set();
+ for(const n of notes){if(dead.has(n))continue;let g=0;while(n.tie&&g++<200){const nx=notes.find(x=>!dead.has(x)&&x!==n&&x.hand===n.hand&&x.midi===n.midi&&Math.abs(x.start-(n.start+n.dur))<EPS);if(!nx)break;n.dur+=nx.dur;n.tie=nx.tie;dead.add(nx)}}
+ return notes.filter(n=>!dead.has(n));
+}
+/* Bản ghi bài → bài luyện */
+function build(rec){
+ const beats=+rec.beats||4,bt=+rec.beatType||4,full=beats*4/bt,pick=+rec.pickup||0;
+ let notes=[];const mstart=[],mlen=[],errs=[];let t=0;
+ (rec.measures||[]).forEach((m,i)=>{
+  const len=i===0&&pick>EPS&&pick<full-EPS?pick:full;mstart.push(t);mlen.push(len);
+  for(const h of['R','L']){const s=String(m[h]||'').trim();const r=parseVoice(s,h,t,len,notes,i);
+   if(r.bad.length)errs.push({m:i,h,txt:'không hiểu “'+r.bad.join(' ')+'”'});
+   if(s&&Math.abs(r.sum-len)>EPS)errs.push({m:i,h,txt:(r.sum<len?'thiếu ':'thừa ')+fmt(Math.abs(len-r.sum))+' nốt đen'})}
+  t+=len;
+ });
+ if(!mstart.length)throw new Error('Bài chưa có ô nhịp nào');
+ notes=mergeTies(notes);notes.forEach((n,i)=>n.id=i);
+ const avg=h=>{const a=notes.filter(n=>n.hand===h);return a.length?a.reduce((s,n)=>s+n.midi,0)/a.length:null};
+ const aR=avg('R'),aL=avg('L');
+ const S={rec,title:rec.title||'Bài nhạc',beats,bt,fifths:Math.max(-7,Math.min(7,Math.round(+rec.fifths||0))),pickup:mlen[0]<full-EPS?mlen[0]:0,
+  bpm:Math.min(220,Math.max(20,Math.round(+rec.bpm||90))),full,measure:full,click:bt===8&&beats%3===0&&beats>3?1.5:4/bt,
+  notes,mstart,mlen,total:t,errs,clefR:aR!==null&&aR<54?'bass':'treble',clefL:aL!==null&&aL>=64?'treble':'bass'};
+ autoFinger(S);return S;
+}
+/* Danh sách nốt → các ô nhịp (dạng chữ) */
+function toMeasures(notes,beats,bt,pickup){
+ const full=beats*4/bt,total=Math.max(...notes.map(n=>n.start+n.dur),full);const B=[];let t=0;
+ while(t<total-EPS){const len=!B.length&&pickup>EPS&&pickup<full-EPS?pickup:full;B.push([t,t+len]);t+=len}
+ const M=B.map(()=>({R:[],L:[]}));
+ const mOf=s=>{for(let i=0;i<B.length;i++)if(s<B[i][1]-EPS)return i;return B.length-1};
+ for(const h of['R','L']){
+  const gm=new Map();for(const n of notes.filter(n=>n.hand===h)){const k=n.start.toFixed(4);if(!gm.has(k))gm.set(k,[]);gm.get(k).push(n)}
+  const gs=[...gm.values()].sort((a,b)=>a[0].start-b[0].start);
+  gs.forEach((g,i)=>{g.sort((a,b)=>a.midi-b.midi);let s=g[0].start,en=s+Math.min(...g.map(n=>n.dur));const nx=gs[i+1];if(nx&&nx[0].start<en)en=nx[0].start;let first=true;
+   while(s<en-EPS){const mi=mOf(s),e=Math.min(en,B[mi][1]);M[mi][h].push({t:s-B[mi][0],d:e-s,g,first,tie:e<en-EPS});s=e;first=false}});
+ }
+ return M.map((m,i)=>{const o={},len=B[i][1]-B[i][0];for(const h of['R','L']){let t=0;const out=[];
+  for(const x of m[h]){if(x.t>t+EPS)out.push('R:'+fmt(x.t-t));const fg=x.first&&x.g.some(n=>n.given)?'@'+x.g.map(n=>n.given?n.f:'').join('+'):'';out.push(x.g.map(pname).join('+')+':'+fmt(x.d)+fg+(x.tie?'~':''));t=x.t+x.d}
+  if(out.length&&len>t+EPS)out.push('R:'+fmt(len-t));o[h]=out.join(' ')}return o});
+}
+function presetRec(p,i){const notes=[];parseVoice(p.R,'R',0,Infinity,notes,0);parseVoice(p.L,'L',0,Infinity,notes,0);const q=p.q||1;notes.forEach(n=>{n.start/=q;n.dur/=q});const pk=(p.pickup||0)/q;
+ return{id:'p'+i,preset:1,title:p.title,beats:p.beats,beatType:p.bt,fifths:0,pickup:pk,bpm:p.bpm,measures:toMeasures(mergeTies(notes),p.beats,p.bt,pk)}}
+
+/* ---------- Gợi ý ngón tay theo thế tay 5 nốt ---------- */
+function autoFinger(S){
+ for(const h of['R','L']){
+  const gs=[];for(const n of S.notes.filter(n=>n.hand===h)){const g=gs[gs.length-1];if(g&&Math.abs(g.t-n.start)<EPS)g.ns.push(n);else gs.push({t:n.start,ns:[n]})}
+  let base=null;
+  gs.forEach((g,i)=>{
+   g.ns.sort((a,b)=>a.midi-b.midi);const lo=dia(g.ns[0]),hi=dia(g.ns.at(-1));const given=g.ns.find(n=>n.given);
+   if(given){base=dia(given)-(h==='R'?given.f-1:5-given.f)}
+   else if(base===null||lo<base||hi>base+4){let mn=lo,mx=hi;for(let j=i+1;j<gs.length;j++){const a=Math.min(mn,dia(gs[j].ns[0])),b=Math.max(mx,dia(gs[j].ns.at(-1)));if(b-a>4)break;mn=a;mx=b}base=mn;if(hi>base+4)base=lo}
+   for(const n of g.ns){if(n.given)continue;const off=Math.max(0,Math.min(4,dia(n)-base));n.f=h==='R'?off+1:5-off;n.auto=1}
+   if(hi-lo>4&&!given){g.ns[0].f=h==='R'?1:5;g.ns.at(-1).f=h==='R'?5:1}
+  });
+ }
+}
+
+/* ---------- Đọc MusicXML ---------- */
+function parseXML(text,fallback){
+ const doc=new DOMParser().parseFromString(text,'application/xml');
+ if(doc.querySelector('parsererror'))throw new Error('Tệp không phải MusicXML hợp lệ');
+ if(doc.documentElement.nodeName==='score-timewise')throw new Error('Chưa hỗ trợ dạng score-timewise, hãy xuất lại dạng partwise');
+ const title=(doc.querySelector('work-title')||doc.querySelector('movement-title'))?.textContent.trim()||fallback;
+ const parts=[...doc.querySelectorAll('part')];if(!parts.length)throw new Error('Không tìm thấy bè nhạc nào');
+ const notes=[];let beats=4,bt=4,bpm=90,fifths=0,gotT=0,gotB=0,gotK=0,firstLen=null;
+ parts.forEach((part,pi)=>{
+  let div=1,pos=0,last=0;
+  [...part.querySelectorAll(':scope>measure')].forEach((m,mi)=>{
+   const m0=pos;let mx=pos;
+   for(const el of m.children){
+    const tag=el.nodeName;
+    if(tag==='attributes'){const d=el.querySelector('divisions');if(d)div=+d.textContent||1;const t=el.querySelector('time');if(t&&!gotT){beats=+t.querySelector('beats')?.textContent||4;bt=+t.querySelector('beat-type')?.textContent||4;gotT=1}const k=el.querySelector('key fifths');if(k&&!gotK){fifths=+k.textContent||0;gotK=1}}
+    else if(tag==='direction'||tag==='sound'){const s=tag==='sound'?el:el.querySelector('sound');if(s&&s.getAttribute('tempo')&&!gotB){bpm=Math.round(+s.getAttribute('tempo'));gotB=1}}
+    else if(tag==='backup')pos-=(+el.querySelector('duration').textContent)/div;
+    else if(tag==='forward'){pos+=(+el.querySelector('duration').textContent)/div;mx=Math.max(mx,pos)}
+    else if(tag==='note'){
+     if(el.querySelector('grace'))continue;
+     const dur=(+el.querySelector('duration')?.textContent||0)/div,chord=!!el.querySelector('chord'),st=chord?last:pos,p=el.querySelector('pitch');
+     if(p&&!el.querySelector('rest')){
+      const step=p.querySelector('step').textContent.trim(),alter=Math.round(+(p.querySelector('alter')?.textContent||0)),oct=+p.querySelector('octave').textContent;
+      const midi=(oct+1)*12+SEMI[STEPS.indexOf(step)]+alter,staff=+(el.querySelector('staff')?.textContent||1),hand=staff>=2||(parts.length>1&&pi>0)?'L':'R';
+      const fg=parseInt(el.querySelector('technical fingering')?.textContent||'0'),ties=[...el.querySelectorAll('tie')].map(t=>t.getAttribute('type'));
+      const prev=ties.includes('stop')&&notes.findLast(n=>n.midi===midi&&n.hand===hand&&Math.abs(n.start+n.dur-st)<EPS);
+      if(prev)prev.dur+=dur;else{const o={step,alter,oct,midi,start:st,dur,hand};if(fg>=1&&fg<=5){o.f=fg;o.given=1}notes.push(o)}
+     }
+     if(!chord){last=pos;pos+=dur;mx=Math.max(mx,pos)}
+    }
+   }
+   if(pi===0&&mi===0)firstLen=mx-m0;
+   pos=Math.max(pos,mx);
+  });
+ });
+ if(!notes.length)throw new Error('Bản nhạc không có nốt nào');
+ const full=beats*4/bt,pickup=firstLen&&firstLen<full-EPS?firstLen:0;
+ return{title,beats,beatType:bt,fifths,pickup,bpm:Math.min(220,Math.max(20,bpm)),measures:toMeasures(notes,beats,bt,pickup),src:'xml'};
+}
+async function readFile(f){
+ const base=f.name.replace(/\.[^.]+$/,'');
+ if(/\.mxl$/i.test(f.name)){
+  if(!window.JSZip)throw new Error('Không tải được bộ giải nén .mxl, hãy xuất tệp .musicxml');
+  const z=await JSZip.loadAsync(f);let path=null;const c=z.file('META-INF/container.xml');
+  if(c){const x=new DOMParser().parseFromString(await c.async('string'),'application/xml');path=x.querySelector('rootfile')?.getAttribute('full-path')}
+  if(!path)path=Object.keys(z.files).find(k=>/\.(xml|musicxml)$/i.test(k)&&!k.startsWith('META-INF'));
+  if(!path)throw new Error('Không tìm thấy bản nhạc trong tệp .mxl');
+  return parseXML(await z.file(path).async('string'),base);
+ }
+ return parseXML(await f.text(),base);
+}
+
+/* ---------- Âm thanh ---------- */
+let ac=null,master=null;
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createDynamicsCompressor();master.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+/* iPhone/iPad: mở khoá âm thanh bằng một lần chạm, phát kênh "playback" để không bị nút im lặng chặn */
+let silentEl=null,unlocked=false;
+function silentWav(){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlock(){
+ try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+ const a=audio();
+ if(!silentEl){try{silentEl=document.createElement('audio');silentEl.src=silentWav();silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.setAttribute('webkit-playsinline','');silentEl.preload='auto'}catch(e){silentEl=null}}
+ if(silentEl&&silentEl.paused)silentEl.play().catch(()=>{});
+ if(!unlocked){try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}}
+ a.resume?.().then(()=>{if(a.state==='running'){unlocked=true;$('sndtip').style.display='none'}}).catch(()=>{});
+}
+['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{})});
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+if(IOS)$('sndtip').style.display='block';
+function tone(midi,when=0,len=0,vel=.8){
+ const a=audio(),t=Math.max(when,a.currentTime),f=440*2**((midi-69)/12);
+ const g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(9000,f*7);
+ const o1=a.createOscillator(),o2=a.createOscillator(),o3=a.createOscillator(),g2=a.createGain(),g3=a.createGain();
+ o1.type='triangle';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.001;g2.gain.value=.25;o3.type='sine';o3.frequency.value=f*3.003;g3.gain.value=.08;
+ o1.connect(g);o2.connect(g2).connect(g);o3.connect(g3).connect(g);g.connect(lp).connect(master);
+ const peak=.32*vel,decay=Math.max(.8,2.6-(midi-48)/30);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.006);g.gain.exponentialRampToValueAtTime(peak*.35,t+.25);g.gain.exponentialRampToValueAtTime(.0008,t+decay);
+ [o1,o2,o3].forEach(o=>{o.start(t);o.stop(t+decay+.05)});
+ const h={stop(at){const s=Math.max(at||a.currentTime,t+.05);try{g.gain.cancelScheduledValues(s);g.gain.setTargetAtTime(0,s,.07);[o1,o2,o3].forEach(o=>o.stop(s+.4))}catch(e){}}};
+ if(len)h.stop(t+len);return h;
+}
+function tick(when,accent){const a=audio(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=accent?1600:1050;g.gain.setValueAtTime(.12,when);g.gain.exponentialRampToValueAtTime(.001,when+.05);o.connect(g).connect(master);o.start(when);o.stop(when+.06)}
+
+/* ---------- Trạng thái ---------- */
+let VF=null,S=null,cur=null,mode='wait',hand='R',names='c',run=null,cnt={ok:0,bad:0,miss:0,err:[]},oct=4,selM=-1;
+const keys={},held={};
+const nameOf=m=>names==='none'?'':names==='c'?(m%12===0?'C'+(m/12-1):''):(names==='vn'?VN:NM)[m%12];
+const fullName=m=>VN[m%12]+' ('+NM[m%12]+(Math.floor(m/12)-1)+')';
+const isTarget=n=>mode!=='listen'&&(hand==='B'||n.hand===hand);
+const unitSec=()=>60/(+$('bpm').value*S.click);
+const showF=()=>$('fing').checked;
+const LAND=matchMedia('(orientation:landscape) and (pointer:coarse)');
+function Z(){const u=+$('zoom').value;if(!LAND.matches)return u;const used=$('ctl').offsetHeight+$('kbwrap').offsetHeight+($('sheet').nextElementSibling?.offsetHeight||0)+$('stitle').offsetHeight+44;return Math.max(.4,Math.min(1.6,(innerHeight-used)/H))*u}
+
+/* ---------- Khắc nốt bằng VexFlow ---------- */
+const Y1=46,Y2=196,H=360;
+const DUR=[[4,'w',0],[3,'h',1],[2,'h',0],[1.5,'q',1],[1,'q',0],[.75,'8',1],[.5,'8',0],[.375,'16',1],[.25,'16',0],[.125,'32',0],[.0625,'64',0]];
+function parts(d){const tr=isTrip(d),v=tr?d*1.5:d,out=[];let r=v,g=0;while(r>EPS&&g++<6){const x=DUR.find(z=>z[0]<=r+EPS)||DUR.at(-1);out.push({code:x[1],dots:x[2],val:x[0],trip:tr});r-=x[0]}return out}
+const keyStr=n=>n.step.toLowerCase()+ACC[n.alter+2]+'/'+n.oct;
+function events(h,mi){
+ const ms=S.mstart[mi],len=S.mlen[mi],me=ms+len,segs=[];
+ for(const n of S.notes){if(n.hand!==h)continue;const e=n.start+n.dur;if(n.start<me-EPS&&e>ms+EPS)segs.push({n,s:Math.max(n.start,ms)-ms,e:Math.min(e,me)-ms,att:n.start>=ms-EPS})}
+ const gm=new Map();for(const g of segs){const k=g.s.toFixed(3);if(!gm.has(k))gm.set(k,[]);gm.get(k).push(g)}
+ const gs=[...gm.values()].sort((a,b)=>a[0].s-b[0].s),ev=[];let t=0;
+ gs.forEach((g,i)=>{const s=g[0].s;if(s<t-EPS)return;if(s>t+EPS)ev.push({rest:1,s:t,d:s-t});let e=Math.min(...g.map(x=>x.e));const nx=gs[i+1];if(nx&&nx[0].s<e)e=nx[0].s;if(e-s<EPS)return;g.sort((a,b)=>a.n.midi-b.n.midi);ev.push({s,d:e-s,g});t=e});
+ if(len>t+EPS)ev.push({rest:1,s:t,d:len-t});
+ return ev;
+}
+function mkNotes(ev,clef,h,mi,reg){
+ const notes=[],tups=[],rk=[clef==='bass'?'d/3':'b/4'];
+ if(ev.length===1&&ev[0].rest){const r=new VF.StaveNote({clef,keys:rk,duration:'wr',align_center:true});notes.push(r);return{notes,tups}}
+ let run=[],rs=0;
+ const flush=()=>{if(run.length)tups.push(new VF.Tuplet(run,{num_notes:3,notes_occupied:2}));run=[];rs=0};
+ for(const e of ev){let t=e.s;
+  parts(e.d).forEach((p,pi)=>{
+   let sn;
+   if(e.rest)sn=new VF.StaveNote({clef,keys:rk,duration:p.code+'r'});
+   else{
+    sn=new VF.StaveNote({clef,keys:e.g.map(x=>keyStr(x.n)),duration:p.code,auto_stem:true});
+    const id='sn'+(reg.k++);sn.setAttribute('id',id);reg.sns[id]=sn;
+    e.g.forEach((x,i)=>{const n=x.n;n.els.push(id);const isAtt=x.att&&pi===0,prev=reg.last.get(n.id);if(!isAtt&&prev)reg.ties.push([prev.sn,prev.i,sn,i]);reg.last.set(n.id,{sn,i})});
+    if(pi===0&&showF()){const list=h==='R'?e.g:[...e.g].reverse();for(const x of list){if(!x.att||!x.n.f)continue;const a=new VF.Annotation(String(x.n.f)).setFont('Arial',13,'bold').setVerticalJustification(h==='R'?VF.Annotation.VerticalJustify.TOP:VF.Annotation.VerticalJustify.BOTTOM);if(x.n.auto)a.setStyle({fillStyle:'#a39888'});sn.addModifier(a,0)}}
+   }
+   if(p.dots){if(VF.Dot.buildAndAttach)VF.Dot.buildAndAttach([sn],{all:true});else sn.addDotToAll?.()}
+   reg.marks.push([S.mstart[mi]+t,sn]);
+   const real=p.trip?p.val/1.5:p.val;t+=real;
+   if(p.trip){run.push(sn);rs+=real;if(Math.abs(rs*2-Math.round(rs*2))<.02)flush()}else flush();
+   notes.push(sn);
+  });
+ }
+ flush();return{notes,tups};
+}
+function drawSheet(){
+ const box=$('svgbox');$('stitle').textContent=S.title;
+ for(const n of S.notes)n.els=[];
+ S.elmap={};S.tmap=[[0,90],[S.total,200]];S.mx=[];
+ if(!VF){box.innerHTML='<p class="wait">Đang tải bộ vẽ nốt nhạc…</p>';return}
+ box.innerHTML='';const div=document.createElement('div');box.appendChild(div);
+ const nM=S.mstart.length,pre=[];let W=40;
+ const cnt=ev=>ev.reduce((a,e)=>a+parts(e.d).length,0);
+ for(let i=0;i<nM;i++){const eR=events('R',i),eL=events('L',i),c=Math.max(cnt(eR),cnt(eL),1),w=Math.max(130,c*38+40);pre.push({eR,eL,w});W+=w}
+ W+=40+Math.abs(S.fifths)*12+140;
+ const ren=new VF.Renderer(div,VF.Renderer.Backends.SVG);ren.resize(W,H);const ctx=ren.getContext();
+ const reg={k:0,last:new Map(),ties:[],marks:[],sns:{}};
+ const keyN=KEYN[S.fifths]||'C',ts=S.beats+'/'+S.bt;let x=16;const broke=[];
+ for(let i=0;i<nM;i++){
+  const top=new VF.Stave(x,Y1,100),bot=new VF.Stave(x,Y2,100);
+  if(i===0){top.addClef(S.clefR).addKeySignature(keyN).addTimeSignature(ts);bot.addClef(S.clefL).addKeySignature(keyN).addTimeSignature(ts)}
+  const num=S.pickup?i:i+1;if(num>0&&i%4===0||i===0&&num>0)top.setMeasure(num);
+  if(i===nM-1&&VF.Barline?.type){top.setEndBarType(VF.Barline.type.END);bot.setEndBarType(VF.Barline.type.END)}
+  const sx=Math.max(top.getNoteStartX(),bot.getNoteStartX()),w=(sx-x)+pre[i].w;
+  top.setWidth(w);bot.setWidth(w);top.setNoteStartX(sx);bot.setNoteStartX(sx);
+  top.setContext(ctx).draw();bot.setContext(ctx).draw();
+  const C=VF.StaveConnector;
+  if(i===0){new C(top,bot).setType(C.type.BRACE).setContext(ctx).draw();new C(top,bot).setType(C.type.SINGLE_LEFT).setContext(ctx).draw()}
+  new C(top,bot).setType(i===nM-1?C.type.BOLD_DOUBLE_RIGHT:C.type.SINGLE_RIGHT).setContext(ctx).draw();
+  try{
+   const len=S.mlen[i],a=mkNotes(pre[i].eR,S.clefR,'R',i,reg),b=mkNotes(pre[i].eL,S.clefL,'L',i,reg);
+   const mv=ns=>{const v=new VF.Voice({num_beats:Math.max(1,Math.round(len*4)),beat_value:16});v.setMode(VF.Voice.Mode.SOFT);v.addTickables(ns);return v};
+   const vR=mv(a.notes),vL=mv(b.notes);
+   if(VF.Accidental.applyAccidentals){VF.Accidental.applyAccidentals([vR],keyN);VF.Accidental.applyAccidentals([vL],keyN)}
+   let groups;try{groups=VF.Beam.getDefaultBeamGroups(ts)}catch(e){}
+   const beams=[...VF.Beam.generateBeams(a.notes,groups?{groups}:{}),...VF.Beam.generateBeams(b.notes,groups?{groups}:{})];
+   a.notes.forEach(n=>n.setStave(top));b.notes.forEach(n=>n.setStave(bot));
+   new VF.Formatter().joinVoices([vR]).joinVoices([vL]).format([vR,vL],Math.max(40,top.getNoteEndX()-sx-14));
+   vR.draw(ctx,top);vL.draw(ctx,bot);
+   beams.forEach(bm=>bm.setContext(ctx).draw());[...a.tups,...b.tups].forEach(tp=>tp.setContext(ctx).draw());
+  }catch(err){console.warn('Ô',i+1,err);broke.push(i)}
+  S.mx.push({x,w,sx});x+=w;
+ }
+ for(const[a,ai,b,bi]of reg.ties){try{new VF.StaveTie({first_note:a,last_note:b,first_indices:[ai],last_indices:[bi]}).setContext(ctx).draw()}catch(e){}}
+ const svg=div.querySelector('svg'),z=Z(),NS='http://www.w3.org/2000/svg';
+ const realW=x+20;svg.setAttribute('viewBox',`0 0 ${realW} ${H}`);svg.setAttribute('width',realW*z);svg.setAttribute('height',H*z);svg.style.width=realW*z+'px';svg.style.height=H*z+'px';
+ for(const id in reg.sns)S.elmap[id]=document.getElementById('vf-'+id)||reg.sns[id].getSVGElement?.()||null;
+ const pts=[];for(const[t,sn]of reg.marks){try{const ax=sn.getAbsoluteX();if(isFinite(ax))pts.push([t,ax+6])}catch(e){}}
+ S.mx.forEach((m,i)=>pts.push([S.mstart[i],m.sx-6]));pts.push([S.total,x-8]);
+ pts.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);S.tmap=pts.filter((p,i)=>!i||p[0]-pts[i-1][0]>EPS);
+ const bg=document.createElementNS(NS,'g'),fg=document.createElementNS(NS,'g');
+ const errM=new Set([...S.errs.map(e=>e.m),...broke]);S.broke=broke;
+ S.mx.forEach((m,i)=>{
+  if(errM.has(i)){const r=document.createElementNS(NS,'rect');Object.entries({x:m.x,y:Y1+10,width:m.w,height:Y2-Y1+120,fill:'rgba(226,52,61,.10)'}).forEach(([k,v])=>r.setAttribute(k,v));bg.appendChild(r)}
+  const h=document.createElementNS(NS,'rect');Object.entries({x:m.x,y:Y1-10,width:m.w,height:Y2-Y1+150,class:'mhit'+(i===selM?' msel':''),'data-m':i}).forEach(([k,v])=>h.setAttribute(k,v));
+  const tt=document.createElementNS(NS,'title');tt.textContent='Ô nhịp '+(S.pickup?i:i+1)+' – bấm để xem / sửa';h.appendChild(tt);fg.appendChild(h)});
+ const hl=document.createElementNS(NS,'rect');Object.entries({id:'hl',x:-50,y:Y1+18,width:28,height:Y2-Y1+86,rx:4,fill:'#d6e8ff'}).forEach(([k,v])=>hl.setAttribute(k,v));bg.appendChild(hl);
+ svg.insertBefore(bg,svg.firstChild);svg.appendChild(fg);
+ if(broke.length)S.errs.push(...broke.map(m=>({m,h:'',txt:'không vẽ được ô này – kiểm tra lại'})));
+}
+function xAt(u){const p=S.tmap;if(!p.length)return 0;if(u<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(u<=p[i][0]){const[a,ax]=p[i-1],[b,bx]=p[i];return ax+(bx-ax)*(u-a)/Math.max(EPS,b-a)}return p.at(-1)[1]}
+function setCursor(u){
+ const x=xAt(u),hl=document.getElementById('hl'),z=Z();
+ if(hl)hl.setAttribute('x',x-11);
+ const sh=$('sheet'),px=x*z;if(px-sh.scrollLeft>sh.clientWidth*.7||px<sh.scrollLeft+20)sh.scrollLeft=px-sh.clientWidth*.3;
+ const p=Math.min(100,Math.max(0,u/S.total*100));$('prog').style.width=p+'%';$('pct').textContent=Math.round(p)+'%';
+}
+const els=n=>(n.els||[]).map(id=>S.elmap[id]).filter(Boolean);
+const addC=(n,...c)=>els(n).forEach(e=>e.classList.add(...c));
+const rmC=(n,...c)=>els(n).forEach(e=>e.classList.remove(...c));
+
+/* ---------- Bàn phím ---------- */
+function drawKeys(){
+ let lo=Math.min(...S.notes.map(n=>n.midi),48),hi=Math.max(...S.notes.map(n=>n.midi),83);lo-=lo%12;hi+=11-hi%12;
+ const kb=$('kb');kb.innerHTML='';for(const k in keys)delete keys[k];
+ const whites=[];for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(m%12))whites.push(m);
+ kb.style.minWidth=whites.length*30+'px';
+ whites.forEach(m=>{const d=document.createElement('div');d.className='w';d.dataset.m=m;d.textContent=nameOf(m);kb.appendChild(d);keys[m]=d});
+ const bw=58/whites.length;
+ for(let m=lo;m<=hi;m++)if([1,3,6,8,10].includes(m%12)){const i=whites.indexOf(m-1),d=document.createElement('div');d.className='b';d.dataset.m=m;d.style.left=((i+1)/whites.length*100-bw/2)+'%';d.style.width=bw+'%';kb.appendChild(d);keys[m]=d}
+ const c4=keys[60];if(c4)$('kbwrap').scrollLeft=c4.offsetLeft-$('kbwrap').clientWidth/2+40;
+}
+function flash(m,cls,ms=260){const k=keys[m];if(!k)return;k.classList.add(cls);setTimeout(()=>k.classList.remove(cls),ms)}
+function hints(list){
+ for(const k of Object.values(keys)){k.classList.remove('hR','hL');delete k.dataset.f}
+ for(const n of list){const k=keys[n.midi];if(!k)continue;k.classList.add('h'+n.hand);if(showF()&&n.f)k.dataset.f=n.f}
+ const fk=list.length&&keys[list[0].midi];if(fk){const kw=$('kbwrap'),x=fk.offsetLeft;if(x<kw.scrollLeft+30||x>kw.scrollLeft+kw.clientWidth-60)kw.scrollLeft=x-kw.clientWidth/2}
+ const t=list.filter(isTarget);$('next').textContent=t.length?[...new Map(t.map(n=>[n.midi,fullName(n.midi)+(n.f?' · ngón '+n.f:'')])).values()].join(' + '):'–';
+}
+function autoPlay(n,when){tone(n.midi,when,n.dur*unitSec()*.95,.6);const dl=Math.max(0,(when-audio().currentTime)*1000);setTimeout(()=>flash(n.midi,'auto',Math.max(150,n.dur*unitSec()*900)),dl)}
+
+/* ---------- Người chơi nhấn phím ---------- */
+function press(m,src){if(held[m])return;held[m]=(src!=='midi'||$('midisnd').checked)?tone(m):{stop(){}};keys[m]?.classList.add('down');if(!run||mode==='listen')return;judge(m)}
+function release(m){if(held[m]){held[m].stop();delete held[m]}keys[m]?.classList.remove('down')}
+function judge(m){
+ if(mode==='wait'){
+  const g=run.groups[run.gi];if(!g)return;const n=g.find(x=>x.midi===m&&!x.done);
+  if(n){n.done=true;rmC(n,'curR','curL');flash(m,'good');cnt.ok++;say('Đúng rồi!','ok');if(g.every(x=>x.done)){run.gi++;stepWait()}}
+  else{cnt.bad++;flash(m,'wrong',400);say('Chưa đúng – đánh '+[...new Set(g.filter(x=>!x.done).map(x=>VN[x.midi%12]+(x.f?' (ngón '+x.f+')':'')))].join(' + '),'bad')}
+ }else if(mode==='timed'){
+  const now=audio().currentTime-run.t0,u=unitSec(),W=Math.min(.35,Math.max(.16,u*.45));let best=null,bd=1e9;
+  for(const n of run.targets){if(n.state||n.midi!==m)continue;const dt=Math.abs(n.start*u-now);if(dt<=W&&dt<bd){bd=dt;best=n}}
+  if(best){best.state='ok';addC(best,'ok');flash(m,'good');cnt.ok++;cnt.err.push((now-best.start*u)*1000);say(bd<.07?'Chuẩn nhịp!':(now<best.start*u?'Hơi sớm':'Hơi trễ'),'ok')}
+  else{cnt.bad++;flash(m,'wrong',400);say('Sai nốt','bad')}
+ }
+ counters();
+}
+function say(t,c=''){const e=$('msg');e.textContent=t;e.className='msg '+c}
+function counters(){$('cOk').textContent=cnt.ok;$('cBad').textContent=cnt.bad;$('cMiss').textContent=cnt.miss}
+
+/* ---------- Engine ---------- */
+function resetMarks(){for(const n of S.notes){rmC(n,'ok','miss','curR','curL','dim');if(mode!=='listen'&&!isTarget(n))addC(n,'dim');delete n.state;delete n.done;delete n.sch;delete n.lit}}
+function stop(silent){if(run){cancelAnimationFrame(run.raf);run=null}for(const m in held)release(+m);hints([]);$('start').textContent='▶ Bắt đầu';if(!silent)say('Đã dừng')}
+function start(from=0,to=null){
+ stop(true);audio();cnt={ok:0,bad:0,miss:0,err:[]};counters();resetMarks();setCursor(from);
+ run={mode,hand,bpm:+$('bpm').value,began:Date.now(),from,to:to??S.total};$('start').textContent='▶ Bắt đầu lại';
+ const inR=n=>n.start>=run.from-EPS&&n.start<run.to-EPS;
+ if(mode==='wait'){
+  const t=S.notes.filter(n=>isTarget(n)&&inR(n)),gs=[];for(const n of t){const g=gs[gs.length-1];if(g&&Math.abs(g[0].start-n.start)<EPS)g.push(n);else gs.push([n])}
+  run.groups=gs;run.gi=0;run.autoIdx=0;run.auto=S.notes.filter(n=>!isTarget(n)&&inR(n));stepWait();
+ }else{
+  const u=unitSec(),lead=mode==='timed'?S.measure*u:.3;run.t0=audio().currentTime+lead+.1-from*u;
+  run.targets=S.notes.filter(n=>isTarget(n)&&inR(n));run.nextTick=from-Math.round(S.measure/S.click)*S.click;
+  say(mode==='timed'?'Đếm vào…':'Đang phát mẫu');loop();
+ }
+}
+function stepWait(){
+ const g=run.groups[run.gi],now=audio().currentTime,upto=g?g[0].start:Infinity;
+ while(run.autoIdx<run.auto.length&&run.auto[run.autoIdx].start<=upto+EPS)autoPlay(run.auto[run.autoIdx++],now+.05);
+ if(!g){hints([]);setCursor(run.to);finishRun();return}
+ for(const n of S.notes)rmC(n,'curR','curL');g.forEach(n=>addC(n,'cur'+n.hand));
+ setCursor(g[0].start);hints(g);
+}
+function loop(){
+ if(!run)return;const a=audio(),u=unitSec(),now=a.currentTime,pos=(now-run.t0)/u,ahead=pos+.15/u;
+ if($('metro').checked||run.mode==='timed'&&pos<run.from){while(run.nextTick<=ahead){const w=run.t0+run.nextTick*u;if(w>=now-.02){const acc=Math.abs(((run.nextTick-S.pickup)%S.measure+S.measure)%S.measure)<EPS;tick(w,acc)}run.nextTick+=S.click}}
+ else while(run.nextTick<=ahead)run.nextTick+=S.click;
+ for(const n of S.notes){if(n.sch||n.start>ahead||n.start<run.from-EPS||n.start>=run.to-EPS)continue;n.sch=1;if(run.mode==='listen'||!isTarget(n))autoPlay(n,run.t0+n.start*u)}
+ const cur=S.notes.filter(n=>n.start<=pos&&n.start+n.dur>pos&&n.start>=run.from-EPS);
+ if(run.mode==='timed'){
+  if(pos<run.from)say('Đếm vào… '+Math.ceil((run.from-pos)/S.click));
+  const W=Math.min(.35,Math.max(.16,u*.45));
+  for(const n of run.targets)if(!n.state&&now-run.t0>n.start*u+W){n.state='miss';addC(n,'miss');cnt.miss++;counters()}
+  hints(run.targets.filter(n=>!n.state&&n.start>=pos-.3&&n.start<=pos+Math.max(1,S.click)));
+ }else{hints(cur);for(const n of S.notes){const on=cur.includes(n);if(on!==!!n.lit){n.lit=on;on?addC(n,'cur'+n.hand):rmC(n,'curR','curL')}}}
+ setCursor(Math.max(run.from,pos));
+ if(pos>run.to+.3){if(run.mode==='listen'){S.notes.forEach(n=>{n.lit=0;rmC(n,'curR','curL')});stop(true);say('Xong phần nghe mẫu – thử luyện nhé!','ok')}else finishRun();return}
+ run.raf=requestAnimationFrame(loop);
+}
+function finishRun(){
+ const r=run;if(!r)return;const total=S.notes.filter(n=>isTarget(n)&&n.start>=r.from-EPS&&n.start<r.to-EPS).length||1;
+ const score=Math.max(0,Math.round(100*(cnt.ok-.5*cnt.bad)/total));
+ const timing=cnt.err.length?Math.round(cnt.err.reduce((a,b)=>a+Math.abs(b),0)/cnt.err.length):null;
+ const secs=Math.round((Date.now()-r.began)/1000),stars=score>=90?3:score>=70?2:score>=50?1:0;
+ const modeTxt={wait:'Chờ đánh đúng',timed:'Theo nhịp'}[r.mode],handTxt={R:'Tay phải',L:'Tay trái',B:'Cả hai tay'}[r.hand];
+ $('result').className='';
+ $('result').innerHTML=`<div class="score"><span class="big">${score}</span><span>/100 điểm</span><span class="stars" aria-label="${stars} sao">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span></div>
+ <div class="sub">${esc(S.title)} · ${modeTxt} · ${handTxt} · ${r.bpm} nhịp/phút · ${secs} giây</div>
+ <div class="rows"><div class="g">Đúng<b>${cnt.ok}/${total}</b></div><div class="r">Sai<b>${cnt.bad}</b></div><div class="r">Bỏ lỡ<b>${cnt.miss}</b></div><div>Lệch nhịp TB<b>${timing==null?'–':timing+' ms'}</b></div></div>
+ <p class="sub">${score>=90?'Xuất sắc! Thử tăng tốc độ thêm 10 nhịp/phút.':score>=70?'Khá tốt. Luyện lại đoạn có nốt đỏ, rồi chuyển sang chế độ Theo nhịp.':'Hãy giảm tốc độ, nhìn số ngón tay và luyện ở chế độ Chờ đánh đúng cho quen tay.'}</p>`;
+ hist.unshift({t:Date.now(),song:S.title,mode:modeTxt,hand:handTxt,bpm:r.bpm,score});hist=hist.slice(0,30);
+ try{localStorage.setItem('pm_hist',JSON.stringify(hist))}catch(e){}
+ drawHist();stop(true);say(score>=70?'Hoàn thành! '+score+' điểm':'Xong lượt – '+score+' điểm',score>=70?'ok':'bad');
+ if(cur&&!cur.preset&&r.from===0){cur.best=Math.max(+cur.best||0,score);cur.last=Date.now();persist(cur,true)}
+}
+let hist=[];try{hist=JSON.parse(localStorage.getItem('pm_hist')||'[]')}catch(e){hist=[]}
+function drawHist(){
+ if(!hist.length){$('hist').className='empty';$('hist').textContent='Chưa có lượt nào.';return}
+ $('hist').className='';
+ $('hist').innerHTML=`<div style="overflow-x:auto"><table><thead><tr><th>Ngày</th><th>Bài</th><th>Cách luyện</th><th style="text-align:right">Điểm</th></tr></thead><tbody>${hist.slice(0,10).map(h=>{const d=new Date(h.t);return `<tr><td class="n" style="text-align:left">${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</td><td>${esc(h.song)}</td><td>${esc(h.mode)}, ${esc(h.hand)}, ${+h.bpm}</td><td class="n"><b>${+h.score}</b></td></tr>`}).join('')}</tbody></table></div><button id="clr" style="margin-top:10px">Xoá lịch sử</button>`;
+ $('clr').onclick=()=>{hist=[];try{localStorage.removeItem('pm_hist')}catch(e){}drawHist()};
+}
+
+/* ---------- Mở bài, kiểm tra, sửa ---------- */
+function openRec(rec,keepBpm){
+ stop(true);cur=rec;selM=-1;
+ try{S=build(rec)}catch(err){say('Lỗi: '+err.message,'bad');return}
+ if(!keepBpm){$('bpm').value=S.bpm;$('bpmv').textContent=S.bpm}
+ render();drawKeys();cnt={ok:0,bad:0,miss:0,err:[]};counters();fillEdit();drawOrig();fillSongSel();
+ $('verify').disabled=!(sample&&(imgs.length||rec.pics?.length));
+ $('savebtn').hidden=!rec.preset&&!!rec.id&&!rec.dirty;
+ say('Bấm Bắt đầu để luyện “'+S.title+'”');
+}
+function render(){drawSheet();resetMarks();setCursor(0);hints([]);drawErrs();drawMEdit()}
+const mNum=i=>S.pickup?i:i+1;
+function drawErrs(){
+ const by={};for(const e of S.errs)(by[e.m]=by[e.m]||[]).push((e.h==='R'?'tay phải ':e.h==='L'?'tay trái ':'')+e.txt);
+ const ks=Object.keys(by).map(Number).sort((a,b)=>a-b);
+ $('errs').innerHTML=(ks.length?ks.map(m=>`<button class="chip bad" data-m="${m}">Ô ${mNum(m)}: ${esc(by[m].join('; '))}</button>`).join(''):`<span class="chip ok">✓ ${S.mstart.length} ô nhịp, tổng phách từng ô đều khớp</span>`)+(cur?.checked?`<span class="chip ok">${esc(cur.checked)}</span>`:'');
+}
+$('errs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)pickM(+b.dataset.m)};
+$('svgbox').addEventListener('click',e=>{const r=e.target.closest('.mhit');if(r&&!run)pickM(+r.dataset.m)});
+function pickM(i){selM=i;document.querySelectorAll('#svgbox .mhit').forEach(r=>r.classList.toggle('msel',+r.dataset.m===i));drawMEdit();const m=S.mx[i];if(m){const z=Z();$('sheet').scrollLeft=m.x*z-40}$('medit').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function drawMEdit(){
+ const box=$('medit');if(selM<0||!cur||selM>=cur.measures.length){box.innerHTML='';return}
+ const m=cur.measures[selM],len=S.mlen[selM]??S.full;
+ box.innerHTML=`<div class="medit"><div class="row"><b>Ô nhịp ${mNum(selM)}</b><span class="sub">cần ${fmt(len)} nốt đen mỗi tay</span></div>
+ <label class="f">Tay phải (khuông trên)<input type="text" id="mR" spellcheck="false"></label>
+ <label class="f">Tay trái (khuông dưới)<input type="text" id="mL" spellcheck="false"></label>
+ <div class="row"><button id="mPrev">◀ Ô trước</button><button id="mNext">Ô sau ▶</button><button id="mPlay">🔊 Nghe ô này</button><button class="pri" id="mApply">✓ Áp dụng</button><button id="mIns">＋ Chèn ô trống sau</button><button id="mDel">🗑 Xoá ô</button><button id="mClose">Đóng</button></div></div>`;
+ $('mR').value=m.R||'';$('mL').value=m.L||'';
+ $('mPrev').onclick=()=>selM>0&&pickM(selM-1);$('mNext').onclick=()=>selM<cur.measures.length-1&&pickM(selM+1);
+ $('mPlay').onclick=()=>{const md=mode;mode='listen';start(S.mstart[selM],S.mstart[selM]+S.mlen[selM]);mode=md};
+ const apply=()=>{cur.measures[selM]={R:$('mR').value.trim(),L:$('mL').value.trim()};edited()};
+ $('mApply').onclick=apply;[$('mR'),$('mL')].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}});
+ $('mIns').onclick=()=>{cur.measures.splice(selM+1,0,{R:'',L:''});selM++;edited()};
+ $('mDel').onclick=e=>{if(cur.measures.length<2)return;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Bấm lần nữa để xoá';return}cur.measures.splice(selM,1);selM=Math.min(selM,cur.measures.length-1);edited()};
+ $('mClose').onclick=()=>pickM(-1);
+}
+function edited(){
+ const keep=selM;cur.checked='';
+ if(cur.preset){cur={...cur,id:null,preset:0,title:cur.title+' (đã sửa)'};}
+ try{S=build(cur)}catch(err){say('Lỗi: '+err.message,'bad');return}
+ selM=keep;render();drawKeys();fillEdit();persist(cur);say('Đã cập nhật bản nhạc','ok');
+}
+function fillEdit(){
+ $('eTitle').value=cur.title||'';$('eBeats').value=S.beats;$('eBt').value=String(S.bt);$('eKey').value=String(S.fifths);$('ePick').value=S.pickup||0;
+ $('eAll').value=cur.measures.map((m,i)=>`${i+1}. ${m.R||''} | ${m.L||''}`).join('\n');
+}
+$('eKey').innerHTML=Object.keys(KEYVN).sort((a,b)=>a-b).map(k=>`<option value="${k}">${KEYVN[k]}</option>`).join('');
+$('eApply').onclick=()=>{
+ const ms=$('eAll').value.split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'')).filter(l=>l.trim()).map(l=>{const[a,b]=l.split('|');return{R:(a||'').trim(),L:(b||'').trim()}});
+ if(!ms.length){say('Chưa có ô nhịp nào','bad');return}
+ Object.assign(cur,{title:$('eTitle').value.trim()||'Bài nhạc',beats:Math.max(1,Math.min(16,+$('eBeats').value||4)),beatType:+$('eBt').value,fifths:+$('eKey').value,pickup:Math.max(0,+$('ePick').value||0),measures:ms});
+ selM=-1;edited();
+};
+function drawOrig(){
+ const ids=cur?.pics||[],loc=cur&&cur===scanRec?imgs.map(f=>URL.createObjectURL(f)):[];
+ const urls=ids.length?ids.filter(d=>/^data:image\//.test(d)):loc;
+ $('orig').innerHTML=urls.map((u,i)=>`<img src="${esc(u)}" alt="Ảnh gốc trang ${i+1}">`).join('');
+}
+$('orig').onclick=e=>{if(e.target.tagName==='IMG')e.target.classList.toggle('big')};
+
+/* ---------- Thư viện ---------- */
+let idb=null,sample=null,lib=[],saveT={},aiKey='',aiModel='claude-opus-5-5';
+const libSay=t=>{$('libst').textContent=t};
+function readLocal(){try{return JSON.parse(localStorage.getItem('pm2_lib')||'[]')}catch(e){return[]}}
+function writeLocal(){try{localStorage.setItem('pm2_lib',JSON.stringify(lib))}catch(e){}}
+function idbOpen(){return new Promise((ok,no)=>{try{const q=indexedDB.open('pianomaster',1);q.onupgradeneeded=()=>q.result.createObjectStore('songs',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}})}
+function tx(mode,fn){return new Promise((ok,no)=>{const t=idb.transaction('songs',mode),q=fn(t.objectStore('songs'));t.oncomplete=()=>ok(q?.result);t.onerror=()=>no(t.error)})}
+const pack=rec=>({id:rec.id,title:rec.title,beats:rec.beats,beatType:rec.beatType,fifths:rec.fifths||0,pickup:rec.pickup||0,bpm:rec.bpm,measures:JSON.parse(JSON.stringify(rec.measures)),pics:rec.pics||[],created:rec.created,updated:rec.updated,best:rec.best||0,last:rec.last||0,checked:rec.checked||'',src:rec.src||''});
+function persist(rec,quiet){
+ if(!rec.id)rec.id='song_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ rec.updated=Date.now();rec.created=rec.created||rec.updated;delete rec.dirty;
+ const i=lib.findIndex(x=>x.id===rec.id);if(i<0)lib.unshift(rec);else lib[i]=rec;
+ renderLib();fillSongSel();$('savebtn').hidden=true;
+ clearTimeout(saveT[rec.id]);saveT[rec.id]=setTimeout(async()=>{
+  try{if(!idb)throw 0;await tx('readwrite',st=>st.put(pack(rec)));if(!quiet)$('savest').textContent='Đã lưu vào thư viện'}
+  catch(e){$('savest').textContent='Không lưu được – trình duyệt đang chặn bộ nhớ (chế độ ẩn danh?)'}
+ },quiet?0:600);
+}
+function renderLib(){
+ if(!lib.length){$('lib').innerHTML='<p class="empty">Chưa có bài nào. Quét ảnh sheet hoặc mở tệp MusicXML – bài sẽ tự vào đây.</p>';return}
+ const list=[...lib].sort((a,b)=>(b.last||b.updated||0)-(a.last||a.updated||0));
+ $('lib').innerHTML=list.map(r=>{const d=new Date(r.last||r.updated||0);return `<div class="li${cur&&cur.id===r.id?' on':''}" data-id="${esc(r.id)}"><div><b>${esc(r.title||'Bài nhạc')}</b><div class="sub">${(r.measures||[]).length} ô nhịp · ${r.last?'luyện':'lưu'} ${d.getDate()}/${d.getMonth()+1}${r.best?' · cao nhất '+(+r.best)+' điểm':''}${r.pics?.length?' · có ảnh gốc':''}</div></div>
+ <div class="act"><button data-a="open">▶ Luyện</button><button data-a="ren">Đổi tên</button><button data-a="del">Xoá</button></div></div>`}).join('');
+}
+$('lib').onclick=async e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('.li'),id=row.dataset.id,r=lib.find(x=>x.id===id);if(!r)return;
+ if(b.dataset.a==='open'){openRec(r);$('sheet').scrollIntoView({behavior:'smooth',block:'center'})}
+ else if(b.dataset.a==='ren'){const t=row.querySelector('b');const inp=document.createElement('input');inp.type='text';inp.value=r.title||'';t.replaceWith(inp);inp.focus();const done=()=>{const v=inp.value.trim();if(v&&v!==r.title){r.title=v;if(cur&&cur.id===r.id){S.title=v;$('stitle').textContent=v;$('eTitle').value=v}persist(r,true)}else renderLib()};inp.onkeydown=k=>{if(k.key==='Enter')done();if(k.key==='Escape')renderLib()};inp.onblur=done}
+ else if(b.dataset.a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Bấm lần nữa để xoá';setTimeout(()=>{b.dataset.sure='';b.textContent='Xoá'},4000);return}
+  lib=lib.filter(x=>x.id!==id);renderLib();fillSongSel();
+  try{if(idb)await tx('readwrite',st=>st.delete(id))}catch(err){libSay('Chưa xoá được, thử lại')}}
+};
+function fillSongSel(){
+ const sel=$('song');const opts=PRESETS.map((p,i)=>`<option value="p${i}">${esc(p.title)}</option>`).join('');
+ const mine=[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(r=>`<option value="${esc(r.id)}">📒 ${esc(r.title||'Bài nhạc')}</option>`).join('');
+ const extra=cur&&!cur.preset&&!lib.some(r=>r.id===cur.id)?`<option value="_cur">✏️ ${esc(cur.title)}</option>`:'';
+ sel.innerHTML=`<optgroup label="Bài mẫu">${opts}</optgroup>`+(mine||extra?`<optgroup label="Thư viện của bạn">${mine}${extra}</optgroup>`:'');
+ sel.value=cur?(cur.preset?cur.id:lib.some(r=>r.id===cur.id)?cur.id:'_cur'):'p0';
+}
+$('song').onchange=e=>{const v=e.target.value;if(v==='_cur')return;if(v[0]==='p'&&/^p\d$/.test(v))openRec(presetRec(PRESETS[+v.slice(1)],+v.slice(1)));else{const r=lib.find(x=>x.id===v);if(r)openRec(r)}};
+$('savebtn').onclick=()=>{if(!cur)return;if(cur.preset){cur={...cur,id:null,preset:0}}persist(cur)};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const rec=await readFile(f);openRec(rec);persist(rec);say('Đã mở “'+rec.title+'” – '+S.notes.length+' nốt, đã lưu vào thư viện','ok')}catch(err){say('Lỗi: '+err.message,'bad')}e.target.value=''};
+
+/* ---------- AI: gọi thẳng Claude API bằng khoá của bạn ---------- */
+const b2d=b=>typeof b==='string'?Promise.resolve(b):new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)});
+async function askAI(prompt,images){
+ if(!aiKey)throw new Error('Chưa nhập khoá API Claude (mục Cài đặt AI)');
+ const pics=await Promise.all((images||[]).map(b2d));
+ const content=[...pics.map(d=>{const c=d.indexOf(',');return{type:'image',source:{type:'base64',media_type:d.slice(5,d.indexOf(';')),data:d.slice(c+1)}}}),{type:'text',text:prompt}];
+ const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:aiModel,max_tokens:16000,messages:[{role:'user',content}]})});
+ const j=await res.json().catch(()=>null);
+ if(!res.ok)throw new Error(res.status===401?'Khoá API không đúng':res.status===429||res.status===529?'AI đang bận, thử lại sau ít phút':(j?.error?.message||'Lỗi '+res.status));
+ const txt=(j?.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+ const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<a)throw new Error('AI không trả về dữ liệu hợp lệ');
+ return JSON.parse(txt.slice(a,b+1));
+}
+function setAI(){
+ sample=aiKey?{json:(p,o)=>askAI(p,o?.images)}:null;
+ $('aist').textContent=aiKey?'Đã có khoá – AI sẵn sàng ('+($('aiModel').selectedOptions[0]?.text||aiModel)+')':'Chưa có khoá – quét ảnh sẽ chưa chạy được.';
+ if(!sample)scanSay('Cần nhập khoá API Claude ở mục Cài đặt AI.','bad');else scanSay(imgs.length?imgs.length+' ảnh sẵn sàng – bấm Quét bằng AI':'Chưa chọn ảnh');
+ $('scan').disabled=!(sample&&imgs.length);if(cur)$('verify').disabled=!(sample&&(imgs.length||cur.pics?.length));
+}
+$('aiSave').onclick=()=>{aiKey=$('aiKey').value.trim();aiModel=$('aiModel').value;try{localStorage.setItem('pm_key',aiKey);localStorage.setItem('pm_model',aiModel)}catch(e){}setAI()};
+$('aiDel').onclick=()=>{aiKey='';$('aiKey').value='';try{localStorage.removeItem('pm_key')}catch(e){}setAI()};
+/* ---------- Sao lưu / khôi phục thư viện ---------- */
+$('bk').onclick=()=>{const b=new Blob([JSON.stringify({app:'PianoMaster',v:1,songs:lib.map(pack)})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='PianoMaster-thu-vien-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const songs=Array.isArray(d)?d:d.songs;if(!Array.isArray(songs))throw 0;let n=0;
+ for(const x of songs){if(!x||!Array.isArray(x.measures))continue;const rec={...x,id:String(x.id||''),title:String(x.title||'Bài nhạc').slice(0,80),measures:x.measures.map(m=>({R:String(m?.R??''),L:String(m?.L??'')})),pics:(x.pics||[]).filter(p=>typeof p==='string'&&/^data:image\//.test(p))};if(!/^song_[\w]+$/.test(rec.id))rec.id='';persist(rec,true);n++}
+ libSay('Đã khôi phục '+n+' bài.')}catch(err){libSay('Tệp sao lưu không hợp lệ.')}e.target.value=''};
+
+/* ---------- Quét ảnh bằng AI ---------- */
+let imgs=[],scanRec=null;
+const scanSay=(t,c='')=>{$('scanst').textContent=t;$('scanst').className=c};
+const logAdd=t=>{const li=document.createElement('li');li.textContent=t;$('scanlog').appendChild(li)};
+function setImgs(list){imgs=[...list].filter(f=>f.type.startsWith('image/')).slice(0,4);const d=$('drop');d.querySelector('img')?.remove();
+ if(!imgs.length){$('droptxt').hidden=false;$('scan').disabled=true;scanSay('Chưa chọn ảnh');return}
+ const im=document.createElement('img');im.src=URL.createObjectURL(imgs[0]);im.alt='Ảnh bản nhạc';$('droptxt').hidden=true;d.insertBefore(im,d.firstChild);
+ $('scan').disabled=!sample;scanSay(imgs.length+' ảnh sẵn sàng'+(sample?' – bấm Quét bằng AI':''))}
+$('img').onchange=e=>setImgs(e.target.files);
+['dragover','dragenter'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('over')));
+$('drop').addEventListener('drop',e=>{e.preventDefault();setImgs(e.dataTransfer.files)});
+$('goscan').onclick=()=>{$('scancard').scrollIntoView({behavior:'smooth',block:'center'});if(!imgs.length)$('img').click()};
+async function shrink(f){try{const b=await createImageBitmap(f);const sc=Math.min(1,2400/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*sc);c.height=Math.round(b.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(z=>r(z||f),'image/jpeg',.92))}catch(e){return f}}
+const SPEC=`TOKEN FORMAT (one string per staff per measure, tokens separated by single spaces, in time order):
+- Note: letter + optional # or b + octave, then ":" + duration in quarter notes. C4 = middle C. Write the SOUNDING pitch with the key signature and accidentals already applied (accidentals last to the end of the measure; ties carry them over the barline).
+- Durations: whole 4, half 2, quarter 1, eighth 0.5, 16th 0.25, 32nd 0.125; dotted = x1.5 (dotted half 3, dotted quarter 1.5, dotted eighth 0.75); triplets as fractions: 1/3 (eighth-note triplet), 2/3 (quarter triplet), 1/6 (16th triplet).
+- Chord (notes struck together on that staff): join pitches low to high with "+", e.g. C3+E3+G3:2.
+- Rest: R:duration, e.g. R:1.
+- A note tied to the same pitch in the next position/measure: add "~" at the end, e.g. G4:1~ (write the continuation as its own token in the next measure).
+- Fingering numbers printed next to a note: append "@" + finger, e.g. E4:1@3; for chords in the same low-to-high order, e.g. C3+G3:2@5+1; leave a slot empty if only some notes have a number, e.g. C3+G3:2@+1. No numbers printed: no "@".
+- Every measure of every staff must add up to exactly beats*4/beatType quarter notes (only a pickup first measure may be shorter). Staff empty in a measure: use "".
+- If a staff has two voices, follow the main (usually upper) voice's rhythm and add the other voice's notes as chord members where they start together; durations must still add up.`;
+const P1=`You are a meticulous piano engraver doing optical music recognition. Transcribe the attached sheet music image(s) (pages in order) EXACTLY, measure by measure, both staves of the grand staff.
+Work slowly: for every measure of every system, find the clef of each staff (the lower staff may be in treble clef; honour clef changes), count the note heads, read each head's line/space, apply key signature and accidentals, read stems/beams/flags/dots for durations, read the fingering digits above (right hand) / below (left hand) the notes, and check that each staff's durations add up. Number measures continuously across systems and pages; never skip or repeat a measure; write repeated sections only once, as printed.
+${SPEC}
+Return ONLY this JSON (no prose):
+{"title":"title as printed, else 'Bản nhạc quét'","beats":4,"beatType":4,"fifths":0,"bpm":90,"pickup":0,"measures":[{"n":1,"R":"...","L":"..."}]}
+fifths = number of sharps (positive) or flats (negative) in the key signature. pickup = length in quarter notes of an incomplete first measure (anacrusis), else 0. bpm from a tempo mark if printed, else 90. R = upper staff (right hand), L = lower staff (left hand).`;
+function P2(){
+ const errs=S.errs.filter(e=>e.txt).map(e=>`- line ${e.m+1}, ${e.h==='R'?'upper staff':e.h==='L'?'lower staff':''}: ${e.txt.replace('thiếu','missing').replace('thừa','too long by').replace('nốt đen','quarter notes').replace('không hiểu','unreadable token')}`).join('\n');
+ return `You are proofreading an optical-music-recognition transcription against the original piano sheet music image(s). Compare EVERY measure, note by note: pitch, octave, sharp/flat, duration, dots, chord members, rests, ties and fingering numbers. Pay special attention to notes on ledger lines, octave mistakes, the clef of each staff, the key signature, and measures that were skipped or duplicated.
+${SPEC}
+Header now: beats=${S.beats}, beatType=${S.bt}, fifths=${S.fifths}, pickup=${S.pickup}.
+Transcription, one line per measure, "line | upper staff (R) | lower staff (L)":
+${cur.measures.map((m,i)=>`${i+1} | ${m.R||'""'} | ${m.L||'""'}`).join('\n')}
+${errs?'Problems found automatically:\n'+errs:''}
+Return ONLY JSON:
+{"header":{"beats":4,"beatType":4,"fifths":0,"pickup":0},"fixes":[{"n":5,"R":"complete corrected tokens for that measure","L":"..."}],"missing":[{"after":12,"R":"...","L":"..."}],"extra":[7]}
+- header: include only if something in it is wrong.
+- fixes: only measures that differ from the image; "n" is the line number above; give R and/or L only for the staff that changes, always the complete measure.
+- missing: measures in the image that are absent from the transcription ("after" = line number they come after, 0 for the start). extra: line numbers that do not exist in the image (duplicates).
+- If everything matches the image exactly, return {"fixes":[],"missing":[],"extra":[]}.`;
+}
+function fromAI(r){
+ if(!r||!Array.isArray(r.measures)||!r.measures.length)throw new Error('AI không trả về ô nhịp nào – thử ảnh rõ hơn');
+ const bt=[1,2,4,8,16].includes(+r.beatType)?+r.beatType:4;
+ return{title:String(r.title||'Bản nhạc quét').slice(0,80),beats:Math.max(1,Math.min(16,Math.round(+r.beats||4))),beatType:bt,fifths:Math.max(-7,Math.min(7,Math.round(+r.fifths||0))),pickup:Math.max(0,+r.pickup||0),bpm:Math.min(220,Math.max(20,Math.round(+r.bpm||90))),measures:r.measures.map(m=>({R:String(m?.R??'').slice(0,3000).trim(),L:String(m?.L??'').slice(0,3000).trim()})),src:'scan',pics:[]};
+}
+function applyFix(r){
+ if(!r||typeof r!=='object')return{n:0,txt:'AI không trả lời rõ'};
+ let n=0;const notes=[];const h=r.header;
+ if(h&&typeof h==='object'){for(const[k,ck]of[['beats','beats'],['beatType','beatType'],['fifths','fifths'],['pickup','pickup']])if(h[k]!=null&&+h[k]!==+(k==='beatType'?S.bt:k==='beats'?S.beats:S[k])&&isFinite(+h[k])){cur[ck]=+h[k];n++;notes.push('sửa '+{beats:'số phách',beatType:'loại phách',fifths:'hoá biểu',pickup:'ô lấy đà'}[k])}}
+ const fx=Array.isArray(r.fixes)?r.fixes:[];const fixed=[];
+ for(const f of fx){const i=Math.round(+f?.n)-1;if(!(i>=0&&i<cur.measures.length))continue;const m={...cur.measures[i]};let ch=false;for(const k of['R','L'])if(typeof f[k]==='string'&&f[k].trim()!==m[k]){m[k]=f[k].trim().slice(0,3000);ch=true}if(ch){cur.measures[i]=m;n++;fixed.push(i+1)}}
+ if(fixed.length)notes.push('sửa ô '+fixed.join(', '));
+ const ex=(Array.isArray(r.extra)?r.extra:[]).map(x=>Math.round(+x)-1).filter(i=>i>=0&&i<cur.measures.length).sort((a,b)=>b-a);
+ for(const i of ex){cur.measures.splice(i,1);n++}if(ex.length)notes.push('bỏ ô thừa '+ex.map(i=>i+1).join(', '));
+ const ms=(Array.isArray(r.missing)?r.missing:[]).filter(x=>x&&isFinite(+x.after)).sort((a,b)=>b.after-a.after);
+ for(const x of ms){const at=Math.max(0,Math.min(cur.measures.length,Math.round(+x.after)));cur.measures.splice(at,0,{R:String(x.R||'').trim(),L:String(x.L||'').trim()});n++}
+ if(ms.length)notes.push('thêm '+ms.length+' ô bị sót');
+ return{n,txt:notes.join('; ')};
+}
+async function imgBlobs(){if(cur?.pics?.length)return cur.pics;if(imgs.length&&cur===scanRec)return Promise.all(imgs.map(shrink));return[]}
+async function verify(blobs,rounds){
+ for(let k=1;k<=rounds;k++){
+  scanSay(`AI đang soát lại lần ${k}, so từng ô với ảnh gốc…`);
+  const r=await sample.json(P2(),{images:blobs,modelTier:'complex'});
+  const f=applyFix(r);
+  if(!f.n){cur.checked=`AI đã soát ${k} lượt: khớp ảnh gốc`;logAdd(`Soát lần ${k}: không thấy chỗ sai so với ảnh.`);S=build(cur);render();fillEdit();return true}
+  logAdd(`Soát lần ${k}: ${f.txt}.`);S=build(cur);selM=-1;render();drawKeys();fillEdit();
+ }
+ cur.checked='';return false;
+}
+$('scan').onclick=async()=>{
+ if(!sample||!imgs.length)return;$('scan').disabled=true;$('verify').disabled=true;$('scanlog').innerHTML='';scanSay('Đang chuẩn bị ảnh…');
+ try{
+  const blobs=await Promise.all(imgs.map(shrink));
+  scanSay('AI đang đọc từng ô nhịp… (thường 30–120 giây)');
+  const r=await sample.json(P1,{images:blobs,modelTier:'complex'});
+  const rec=fromAI(r);scanRec=rec;openRec(rec);
+  logAdd(`Đọc lần đầu: ${rec.measures.length} ô nhịp, ${S.notes.length} nốt${S.errs.length?', '+new Set(S.errs.map(e=>e.m)).size+' ô lệch phách':''}.`);
+  rec.pics=await Promise.all(blobs.map(b2d));drawOrig();
+  persist(rec,true);$('sheet').scrollIntoView({behavior:'smooth',block:'center'});
+  const ok=await verify(blobs,2);persist(cur,true);drawErrs();
+  const left=new Set(S.errs.map(e=>e.m)).size;
+  scanSay(ok&&!left?`Xong: ${cur.measures.length} ô nhịp, AI soát khớp ảnh gốc. Đã lưu vào thư viện.`:`Xong và đã lưu. ${left?left+' ô còn lệch phách (đánh dấu đỏ) – bấm vào để sửa.':'Bấm “AI soát lại” nếu muốn soát thêm.'}`,ok&&!left?'ok':'');
+ }catch(err){scanSay(err?.code==='not_granted'?'Bạn chưa cho phép trang dùng AI.':err?.code==='rate_limited'?'AI đang bận, thử lại sau ít phút.':'Không đọc được: '+(err?.message||err),'bad')}
+ finally{$('scan').disabled=!imgs.length;$('verify').disabled=!(sample&&cur&&(imgs.length||cur.pics?.length))}
+};
+$('verify').onclick=async()=>{
+ if(!sample||!cur)return;$('verify').disabled=true;$('scanlog').innerHTML='';
+ try{const blobs=await imgBlobs();if(!blobs.length)throw new Error('Không có ảnh gốc của bài này');
+  if(cur.preset)cur={...cur,id:null,preset:0};
+  const ok=await verify(blobs,1);persist(cur,true);drawErrs();scanSay(ok?'AI soát xong: khớp ảnh gốc.':'AI đã sửa – xem nhật ký bên dưới.','ok');$('scancard').scrollIntoView({behavior:'smooth',block:'nearest'})}
+ catch(err){scanSay('Không soát được: '+(err?.message||err),'bad')}finally{$('verify').disabled=false}
+};
+
+/* ---------- Điều khiển ---------- */
+function seg(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)}}
+seg('mode',v=>{mode=v;stop(true);resetMarks();say(v==='listen'?'Bấm Bắt đầu để nghe mẫu':'Bấm Bắt đầu để luyện')});
+seg('hand',v=>{hand=v;stop(true);resetMarks()});
+$('bpm').oninput=e=>{$('bpmv').textContent=e.target.value;if(run&&run.mode!=='wait')start()};
+$('start').onclick=()=>start();$('stop').onclick=()=>stop();
+$('reset').onclick=()=>{stop(true);resetMarks();setCursor(0);cnt={ok:0,bad:0,miss:0,err:[]};counters();say('Đã làm lại từ đầu')};
+$('names').onchange=e=>{names=e.target.value;for(const m in keys)if(keys[m].classList.contains('w'))keys[m].textContent=nameOf(+m)};
+$('fing').onchange=()=>{stop(true);render()};$('zoom').onchange=()=>{stop(true);render()};
+const ptr={};
+$('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();$('kb').setPointerCapture?.(e.pointerId);ptr[e.pointerId]=+k.dataset.m;press(+k.dataset.m,'touch')});
+$('kb').addEventListener('pointermove',e=>{if(!(e.pointerId in ptr))return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('[data-m]');if(el&&+el.dataset.m!==ptr[e.pointerId]){release(ptr[e.pointerId]);ptr[e.pointerId]=+el.dataset.m;press(+el.dataset.m,'touch')}});
+const up=e=>{if(e.pointerId in ptr){release(ptr[e.pointerId]);delete ptr[e.pointerId]}};
+$('kb').addEventListener('pointerup',up);$('kb').addEventListener('pointercancel',up);
+const KM={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16};
+addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea')||e.metaKey||e.ctrlKey)return;const c=e.key.toLowerCase();
+ if(c==='z'){oct=Math.max(1,oct-1);$('octv').textContent=oct;return}if(c==='x'){oct=Math.min(7,oct+1);$('octv').textContent=oct;return}
+ if(c===' '&&!e.repeat){e.preventDefault();run?stop():start();return}
+ if(c in KM&&!e.repeat){e.preventDefault();press((oct+1)*12+KM[c],'kbd')}});
+addEventListener('keyup',e=>{const c=e.key.toLowerCase();if(c in KM)release((oct+1)*12+KM[c])});
+$('midi').onclick=async()=>{
+ if(!navigator.requestMIDIAccess){$('midist').textContent='Trình duyệt này chưa hỗ trợ MIDI (dùng Chrome/Edge trên máy tính)';return}
+ try{const acc=await navigator.requestMIDIAccess();audio();
+  const bind=()=>{const nm=[];for(const inp of acc.inputs.values()){inp.onmidimessage=ev=>{const[st,n,v]=ev.data,c=st&0xf0;if(c===0x90&&v>0)press(n,'midi');else if(c===0x80||c===0x90&&v===0)release(n)};nm.push(inp.name)}$('midist').textContent=nm.length?'Đã kết nối: '+nm.join(', '):'Chưa thấy đàn – cắm USB rồi bấm lại'};
+  bind();acc.onstatechange=bind;
+ }catch(err){$('midist').textContent='Không mở được MIDI ở đây. Hãy mở trang ở tab riêng trong Chrome và cho phép quyền MIDI.'}
+};
+
+/* ---------- Khởi động ---------- */
+let lastZ=0,rT=null;
+const refit=()=>{clearTimeout(rT);rT=setTimeout(()=>{if(!S||!VF||run)return;const z=Z();if(Math.abs(z-lastZ)>.02){lastZ=z;render()}if(LAND.matches)$('ctl').scrollIntoView({block:'start'})},250)};
+addEventListener('resize',refit);LAND.addEventListener?.('change',refit);
+lib=[];renderLib();
+openRec(presetRec(PRESETS[0],0));drawHist();
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+(async()=>{
+ for(const src of['https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js','https://unpkg.com/vexflow@4.2.2/build/cjs/vexflow.js']){try{await loadScript(src);if(window.Vex?.Flow)break}catch(e){}}
+ VF=window.Vex?.Flow||null;
+ if(!VF){$('svgbox').innerHTML='<p class="wait">Không tải được bộ vẽ nốt nhạc. Kiểm tra mạng rồi tải lại trang.</p>';return}
+ try{render()}catch(err){console.error(err);$('svgbox').innerHTML='<p class="wait">Lỗi vẽ nốt: '+esc(err.message)+'</p>'}
+})();
+(async()=>{
+ try{aiKey=localStorage.getItem('pm_key')||'';aiModel=localStorage.getItem('pm_model')||aiModel}catch(e){}
+ $('aiKey').value=aiKey;$('aiModel').value=aiModel;setAI();
+ try{idb=await idbOpen();lib=(await tx('readonly',st=>st.getAll()))||[];libSay(lib.length?lib.length+' bài – lưu trong trình duyệt này. Dùng “Sao lưu” để chuyển sang máy khác.':'Thư viện trống – bài sẽ được lưu trong trình duyệt này.')}
+ catch(e){libSay('Trình duyệt không cho lưu (chế độ ẩn danh?) – bài chỉ giữ trong lúc mở trang.')}
+ renderLib();fillSongSel();
+})();
+}
+</script>
+</body>
+</html>

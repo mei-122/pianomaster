@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PianoMaster">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17120e">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>PianoMaster – Luyện đàn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -120,34 +127,80 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  .w{font-size:11px;padding-bottom:4px}
  .w[data-f]::before{bottom:18px;width:22px;height:22px;line-height:22px;font-size:13px}
 }
+/* ---- Giao diện gọn ---- */
+header{display:flex;align-items:center;gap:12px}
+header .logo{width:46px;height:46px;border-radius:12px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+header .sub{margin-top:2px}
+#ctl .bar{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pmbtn{background:linear-gradient(135deg,#1fae5b,#2563d9)!important;color:#fff!important;border:0!important;font-weight:700!important}
+.tmb{min-height:36px!important;width:36px;padding:0!important;font-weight:700}
+details.card>summary{font:700 20px/1.2 Sora,sans-serif;color:var(--ink);list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:" ▾";color:var(--mute);font-size:16px}
+details.card[open]>summary::after{content:" ▴"}
+details.card[open]>summary{margin-bottom:10px}
+#pmOff,.pmonly,label.f.pmonly{display:none}
+body.pm label.f.pmonly{display:flex}
+@media(pointer:coarse){#midi,label.chk:has(#midisnd),#midist{display:none}}
+/* ---- Chế độ ngang (luyện toàn màn hình) ---- */
+body.pm{overflow:hidden;height:100%;position:fixed;inset:0;background:var(--wood)}
+body.pm #play{position:fixed;left:0;top:0;width:var(--pw,100vw);height:var(--ph,100vh);z-index:40;background:var(--wood);display:flex;flex-direction:column;
+ padding:max(env(safe-area-inset-top),4px) max(env(safe-area-inset-right),6px) max(env(safe-area-inset-bottom),4px) max(env(safe-area-inset-left),6px);overflow:hidden}
+body.pm.rot90 #play{transform-origin:0 0;transform:translateX(var(--vw,100vw)) rotate(90deg);padding:6px max(env(safe-area-inset-top),8px) 4px max(env(safe-area-inset-bottom),8px)}
+body.pm #pmOn,body.pm .rot,body.pm .np{display:none!important}
+body.pm #pmOff,body.pm .pmonly{display:inline-flex;align-items:center}
+body.pm #ctl{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body.pm #ctl::-webkit-scrollbar{display:none}
+body.pm #ctl .bar:nth-child(2){order:-1}
+body.pm #ctl .bar{flex:none;flex-wrap:nowrap;gap:5px;padding:2px 5px;margin:0!important;border-radius:10px;background:#2a2119;border-color:#3a3027;color:#f3ece0}
+body.pm #ctl label.f,body.pm #ctl .f>.sub{font-size:0;gap:0}
+body.pm #ctl button,body.pm #ctl select{min-height:34px;padding:0 9px;font-size:14px;background:#3a3027;color:#f3ece0;border-color:#4d4135}
+body.pm #ctl .seg{border-color:#4d4135}body.pm #ctl .seg button{border:0}
+body.pm #ctl .seg button.on{background:#f3ece0;color:#17120e}
+body.pm #ctl button.pri{background:#f3ece0;color:#17120e}
+body.pm #ctl .chk{min-height:34px;font-size:13px;color:#e9dfcf}
+body.pm #ctl .tempo b{color:#fff}
+body.pm .stand{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:4px;padding:4px 4px 0;border-radius:10px 10px 0 0}
+body.pm .sheet{flex:1 1 auto;min-height:0;overflow-y:hidden;border-radius:8px}
+body.pm .ttl{padding:2px 10px 0;font-size:13px}
+body.pm .status{flex:none;padding:2px 4px;font-size:13px;gap:2px 12px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+body.pm .status .prog{min-width:60px}
+body.pm .sndtip{display:none!important}
+body.pm .kbwrap{flex:none;padding:0 4px 4px;border-radius:0 0 10px 10px}
+body.pm .kb{height:var(--kbh,44vh);min-height:100px}
+body.pm .w{font-size:12px;padding-bottom:6px}
+body.pm .w[data-f]::before{bottom:24px;width:26px;height:26px;line-height:26px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>PianoMaster · Phòng luyện đàn</h1>
-<div class="sub">Bản nhạc in gọn như sách, có số ngón tay, chạy cùng bàn phím và chấm điểm từng nốt. Bài quét hoặc mở từ tệp được lưu vào thư viện để luyện tiếp lần sau.</div></header>
+<header><img class="logo" src="/apple-touch-icon.png" alt=""><div><h1>PianoMaster · Phòng luyện đàn</h1>
+<div class="sub">Bản nhạc in gọn như sách, có số ngón tay, chạy cùng bàn phím và chấm điểm từng nốt. Bài quét hoặc mở từ tệp được lưu vào thư viện để luyện tiếp lần sau.</div></div></header>
 
+<div id="play">
 <div id="ctl"><div class="bar" role="toolbar" aria-label="Chọn bài và chế độ">
   <label class="f">Bài nhạc<select id="song"></select></label>
-  <button type="button" id="goscan">📷 Quét ảnh sheet</button>
-  <label class="file"><button type="button" tabindex="-1">📄 Mở MusicXML</button><input id="file" type="file" accept=".xml,.musicxml,.mxl" aria-label="Mở tệp MusicXML"></label>
+  <button type="button" id="goscan" class="np">📷 Quét ảnh sheet</button>
+  <label class="file np"><button type="button" tabindex="-1">📄 Mở MusicXML</button><input id="file" type="file" accept=".xml,.musicxml,.mxl" aria-label="Mở tệp MusicXML"></label>
   <div class="f"><span class="sub">Chế độ</span><div class="seg" id="mode"><button data-v="listen">Nghe mẫu</button><button data-v="wait" class="on">Chờ đánh đúng</button><button data-v="timed">Theo nhịp</button></div></div>
   <div class="f"><span class="sub">Tay luyện</span><div class="seg" id="hand"><button data-v="R" class="on">Phải</button><button data-v="L">Trái</button><button data-v="B">Cả hai</button></div></div>
-  <div class="f"><span class="sub">Tốc độ (nhịp/phút)</span><div class="tempo"><input id="bpm" type="range" min="20" max="220" value="90" aria-label="Tốc độ"><b id="bpmv">90</b></div></div>
+  <div class="f"><span class="sub">Tốc độ (nhịp/phút)</span><div class="tempo"><button type="button" class="tmb" id="bpmDn" aria-label="Chậm hơn">−</button><input id="bpm" type="range" min="20" max="220" value="90" aria-label="Tốc độ"><b id="bpmv">90</b><button type="button" class="tmb" id="bpmUp" aria-label="Nhanh hơn">+</button></div></div>
 </div>
 <div class="bar" style="margin-top:8px">
+  <button id="pmOff">✕ Thoát</button><button class="pmbtn" id="pmOn">🎹 Chế độ ngang</button>
   <button class="pri" id="start">▶ Bắt đầu</button><button id="stop">■ Dừng</button><button id="reset">↺ Làm lại</button>
   <label class="chk"><input type="checkbox" id="metro"> Máy đếm nhịp</label>
   <label class="chk"><input type="checkbox" id="fing" checked> Số ngón tay</label>
+  <label class="f pmonly">Cỡ phím<select id="kbs"><option value="0">Phím tự động</option><option value="0.3">Phím thấp</option><option value="0.38">Phím vừa</option><option value="0.46">Phím cao</option><option value="0.54">Phím rất cao</option></select></label>
   <label class="f">Cỡ nốt<select id="zoom"><option value="0.85">Nhỏ</option><option value="1" selected>Vừa</option><option value="1.25">Lớn</option><option value="1.5">Rất lớn</option></select></label>
-  <label class="f">Chữ trên phím<select id="names"><option value="c">Chỉ C (C4…)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></label>
+  <label class="f np">Chữ trên phím<select id="names"><option value="c">Chỉ C (C4…)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></label>
   <button id="midi">🎹 Kết nối đàn MIDI</button>
   <label class="chk"><input type="checkbox" id="midisnd"> Phát tiếng khi đánh MIDI</label>
   <span class="sub" id="midist">Chưa kết nối MIDI</span>
 </div></div>
 
-<div class="stand"><div class="rot">↻ Xoay ngang điện thoại để khuông nhạc và bàn phím to, dễ nhìn hơn.</div>
+<div class="stand"><div class="rot">📱 Bấm <b>🎹 Chế độ ngang</b> để khuông nhạc và bàn phím to hết màn hình – không cần xoay máy.</div>
   <div class="sheet" id="sheet"><span class="ttl" id="stitle"></span><div id="svgbox"><p class="wait">Đang tải bộ vẽ nốt nhạc…</p></div></div>
   <div class="status">
     <span class="msg" id="msg">Chọn bài và bấm Bắt đầu</span>
@@ -158,6 +211,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="sndtip" id="sndtip">Không nghe tiếng? Trên iPhone, gạt nút im lặng ở cạnh máy sang chế độ có tiếng và tăng âm lượng, rồi chạm vào trang một lần.</div>
 </div>
 <div class="kbwrap" id="kbwrap"><div class="felt"></div><div class="kb" id="kb"></div></div>
+</div>
+
+<div class="card"><h2>Thư viện bài của bạn</h2><div class="sub" id="libst">Đang mở thư viện…</div><div id="lib"></div>
+ <div class="row" style="margin-top:12px"><button id="bk">⬇ Sao lưu thư viện</button><label class="file"><button type="button" tabindex="-1">⬆ Khôi phục từ tệp</button><input id="rs" type="file" accept=".json,application/json" aria-label="Khôi phục thư viện"></label></div></div>
 
 <div class="card" id="check">
   <h2>Kiểm tra &amp; sửa bản nhạc</h2>
@@ -184,26 +241,24 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </div>
 </div>
 
-<div class="card"><h2>Thư viện bài của bạn</h2><div class="sub" id="libst">Đang mở thư viện…</div><div id="lib"></div>
- <div class="row" style="margin-top:12px"><button id="bk">⬇ Sao lưu thư viện</button><label class="file"><button type="button" tabindex="-1">⬆ Khôi phục từ tệp</button><input id="rs" type="file" accept=".json,application/json" aria-label="Khôi phục thư viện"></label></div></div>
-<div class="card"><h2>Cài đặt AI quét ảnh</h2>
+<details class="card" id="aicard"><summary>Cài đặt AI quét ảnh</summary>
  <p class="sub" style="margin-top:0">Quét ảnh dùng khoá API Claude của bạn (tạo tại console.anthropic.com → API Keys, tính phí theo lượt dùng). Khoá chỉ lưu trong trình duyệt của máy này, không gửi đi đâu ngoài máy chủ của Anthropic.</p>
  <div class="row"><label class="f" style="flex:1 1 260px">Khoá API<input type="password" id="aiKey" autocomplete="off" placeholder="sk-ant-..." style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px"></label>
  <label class="f">Mô hình<select id="aiModel"><option value="claude-opus-5-5">Opus 5.5 – đọc chính xác nhất</option><option value="claude-sonnet-5-5">Sonnet 5.5 – nhanh, rẻ hơn</option></select></label>
  <button class="pri" id="aiSave">Lưu khoá</button><button id="aiDel">Xoá khoá</button></div>
- <div class="sub" id="aist" style="margin-top:6px"></div></div>
+ <div class="sub" id="aist" style="margin-top:6px"></div></details>
 
 <div class="grid">
   <div class="card"><h2>Kết quả lượt luyện</h2><div id="result" class="empty">Chưa có kết quả. Luyện ở chế độ “Chờ đánh đúng” hoặc “Theo nhịp” để được chấm điểm.</div></div>
   <div class="card"><h2>Lịch sử luyện tập</h2><div id="hist" class="empty">Chưa có lượt nào.</div></div>
 </div>
-<div class="card help">
-  <h2 style="color:var(--ink)">Cách luyện</h2>
+<details class="card help">
+  <summary>Cách luyện</summary>
   <p><b>Số ngón tay</b>: 1 cái, 2 trỏ, 3 giữa, 4 áp út, 5 út – trên nốt cho tay phải, dưới nốt cho tay trái, và hiện trên phím cần đánh. Số đen là số in trên sheet, số xám là máy gợi ý.</p>
   <p><b>Nghe mẫu</b>: máy đánh cả bài. <b>Chờ đánh đúng</b>: dừng ở từng nốt, nốt và phím cần đánh sáng lên (xanh = tay phải, cam = tay trái). <b>Theo nhịp</b>: chạy theo tốc độ, đếm vào 1 ô nhịp. Luyện một tay thì máy đánh tay kia.</p>
   <p>Bàn phím máy tính: <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> = Đô → Đô cao, <kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd> phím đen, <kbd>Z</kbd>/<kbd>X</kbd> đổi quãng tám (đang ở <b id="octv">4</b>), <kbd>Space</kbd> bắt đầu/dừng.</p>
   <p>Muốn chính xác tuyệt đối: xuất tệp MusicXML từ MuseScore (hoặc tải trên musescore.com) rồi bấm “Mở MusicXML” – tệp đọc đúng từng nốt và số ngón.</p>
-</div>
+</details>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -405,8 +460,29 @@ const fullName=m=>VN[m%12]+' ('+NM[m%12]+(Math.floor(m/12)-1)+')';
 const isTarget=n=>mode!=='listen'&&(hand==='B'||n.hand===hand);
 const unitSec=()=>60/(+$('bpm').value*S.click);
 const showF=()=>$('fing').checked;
-const LAND=matchMedia('(orientation:landscape) and (pointer:coarse)');
-function Z(){const u=+$('zoom').value;if(!LAND.matches)return u;const used=$('ctl').offsetHeight+$('kbwrap').offsetHeight+($('sheet').nextElementSibling?.offsetHeight||0)+$('stitle').offsetHeight+44;return Math.max(.4,Math.min(1.6,(innerHeight-used)/H))*u}
+const LAND={matches:false};
+const PM=()=>document.body.classList.contains('pm');
+/* Khuông chiếm từ y≈20 đến y≈330 trong khung 360 – ở chế độ ngang co vừa phần trên */
+function Z(){const u=+$('zoom').value;if(!PM())return u;const h=$('sheet').clientHeight-$('stitle').offsetHeight-4;return Math.max(.3,Math.min(2,h/H))*u}
+function pmLayout(){
+ const b=document.body;if(!PM()){b.classList.remove('rot90');return}
+ const vw=innerWidth,vh=innerHeight,rot=vh>vw;b.classList.toggle('rot90',rot);
+ const W=rot?vh:vw,Hh=rot?vw:vh,r=document.documentElement.style;
+ r.setProperty('--vw',vw+'px');r.setProperty('--pw',W+'px');r.setProperty('--ph',Hh+'px');
+ const k=+$('kbs').value||(Hh<500?.36:.42);r.setProperty('--kbh',Math.round(Hh*k)+'px');
+}
+async function pmOn(){
+ document.body.classList.add('pm');stop(true);
+ try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+ try{await screen.orientation?.lock?.('landscape')}catch(e){}
+ $('ctl').scrollLeft=0;pmLayout();if(S){drawKeys();lastZ=Z();render()}
+}
+function pmOff(){
+ document.body.classList.remove('pm','rot90');stop(true);
+ try{screen.orientation?.unlock?.()}catch(e){}
+ try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+ if(S){drawKeys();lastZ=Z();render()}
+}
 
 /* ---------- Khắc nốt bằng VexFlow ---------- */
 const Y1=46,Y2=196,H=360;
@@ -517,7 +593,7 @@ function drawKeys(){
  let lo=Math.min(...S.notes.map(n=>n.midi),48),hi=Math.max(...S.notes.map(n=>n.midi),83);lo-=lo%12;hi+=11-hi%12;
  const kb=$('kb');kb.innerHTML='';for(const k in keys)delete keys[k];
  const whites=[];for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(m%12))whites.push(m);
- kb.style.minWidth=whites.length*30+'px';
+ kb.style.minWidth=whites.length*(PM()?Math.max(40,Math.min(60,$('kbwrap').clientWidth/15)):30)+'px';
  whites.forEach(m=>{const d=document.createElement('div');d.className='w';d.dataset.m=m;d.textContent=nameOf(m);kb.appendChild(d);keys[m]=d});
  const bw=58/whites.length;
  for(let m=lo;m<=hi;m++)if([1,3,6,8,10].includes(m%12)){const i=whites.indexOf(m-1),d=document.createElement('div');d.className='b';d.dataset.m=m;d.style.left=((i+1)/whites.length*100-bw/2)+'%';d.style.width=bw+'%';kb.appendChild(d);keys[m]=d}
@@ -528,6 +604,7 @@ function hints(list){
  for(const k of Object.values(keys)){k.classList.remove('hR','hL');delete k.dataset.f}
  for(const n of list){const k=keys[n.midi];if(!k)continue;k.classList.add('h'+n.hand);if(showF()&&n.f)k.dataset.f=n.f}
  const fk=list.length&&keys[list[0].midi];if(fk){const kw=$('kbwrap'),x=fk.offsetLeft;if(x<kw.scrollLeft+30||x>kw.scrollLeft+kw.clientWidth-60)kw.scrollLeft=x-kw.clientWidth/2}
+ if(list.length&&(PM()||$('kbwrap').scrollWidth>$('kbwrap').clientWidth+4)){const ks=list.map(n=>keys[n.midi]).filter(Boolean);if(ks.length){const a=Math.min(...ks.map(k=>k.offsetLeft)),z=Math.max(...ks.map(k=>k.offsetLeft+k.offsetWidth)),w=$('kbwrap'),pad=w.clientWidth*.15;if(a<w.scrollLeft+pad||z>w.scrollLeft+w.clientWidth-pad)w.scrollLeft=(a+z)/2-w.clientWidth/2}}
  const t=list.filter(isTarget);$('next').textContent=t.length?[...new Map(t.map(n=>[n.midi,fullName(n.midi)+(n.f?' · ngón '+n.f:'')])).values()].join(' + '):'–';
 }
 function autoPlay(n,when){tone(n.midi,when,n.dur*unitSec()*.95,.6);const dl=Math.max(0,(when-audio().currentTime)*1000);setTimeout(()=>flash(n.midi,'auto',Math.max(150,n.dur*unitSec()*900)),dl)}
@@ -675,6 +752,8 @@ function drawOrig(){
 $('orig').onclick=e=>{if(e.target.tagName==='IMG')e.target.classList.toggle('big')};
 
 /* ---------- Thư viện ---------- */
+/* Bài đã lưu từ app cũ trên claude.ai – tự thêm vào thư viện một lần */
+const SEED=[{"id":"song_mwyfqvc6ern1","title":"Khúc hoan ca (Ode to Joy)","beats":4,"beatType":4,"fifths":0,"pickup":0,"bpm":100,"created":1795750942758,"src":"","checked":"","measures":[{"L":"C3:4","R":"E4:1 E4:1 F4:1 G4:1"},{"L":"G2:4","R":"G4:1 F4:1 E4:1 D4:1"},{"L":"C3:4","R":"C4:1 C4:1 D4:1 E4:1"},{"L":"G2:4","R":"E4:1.5 D4:0.5 D4:2"},{"L":"C3:4","R":"E4:1 E4:1 F4:1 G4:1"},{"L":"G2:4","R":"G4:1 F4:1 E4:1 D4:1"},{"L":"C3:4","R":"C4:1 C4:1 D4:1 E4:1"},{"L":"G2:2 C3:2","R":"D4:1.5 C4:0.5 C4:2"}]},{"id":"song_mwyfteqgjn0e","title":"I Miss You","beats":2,"beatType":4,"fifths":0,"pickup":1,"bpm":90,"created":1795751061208,"src":"scan","checked":"AI đã soát 1 lượt: khớp ảnh gốc","measures":[{"L":"","R":"C6:0.5 D6:0.5"},{"L":"G4+C5+E5:2","R":"E6:1 E6:0.75 E6:0.25"},{"L":"G4+B4+D5:2","R":"D6:0.5 E6:0.5 G6:0.5 C6:0.5~"},{"L":"A4+C5+E5:2","R":"C6:1~ C6:0.75 E6:0.25"},{"L":"G4+B4+D5:2","R":"D6:0.5 E6:0.25 G6:0.25~ G6:0.5 D6:0.5"},{"L":"F4+A4+C5:2","R":"C6:1.5 A5:0.5"},{"L":"E4+G4+B4:1 E4+A4+C5:1","R":"G5:0.5 D6:0.25 C6:0.25~ C6:0.75 G5:0.25"},{"L":"D4+F4+A4:2","R":"F5:0.5 G5:0.25 A5:0.25~ A5:0.5 C6:0.25 D6:0.25~"},{"L":"G3:0.25 D4:0.25 G4:0.25 A4:0.25 R:1","R":"D6:1 C5:0.5 D5:0.5"},{"L":"C3:0.5 G3:0.5 C4:1","R":"G4+C5+E5:1 E5:0.75 E5:0.25"},{"L":"G2:0.5 D3:0.5 B3:1","R":"D5:0.5 E5:0.5 G5:0.5 C5:0.5~"},{"L":"A2:0.5 E3:0.5 A3:1","R":"C5:1~ C5:0.75 E5:0.25"},{"L":"G2:0.5 D3:0.5 G3:1","R":"D5:0.5 E5:0.25 G5:0.25~ G5:0.5 D5:0.5"},{"L":"F2:0.5 C3:0.5 F3:1","R":"C5:1.5 A4:0.5"},{"L":"B2+E3:1 A2+E3:1","R":"G4:0.5 C5:0.5 C5:0.75 G4:0.25"},{"L":"D3:0.5 A3:0.5 D4:1","R":"F4:0.5 G4:0.25 F4:0.25~ F4:0.25 D5:0.5 D4+G4+B4:0.25~"},{"L":"G2:0.5 D3:0.5 G3:1","R":"D4+G4+B4:1 E5:0.5 E5:0.25 D5:0.25"},{"L":"C3:0.5 G3:0.5 C4:1","R":"C5:1 R:0.25 D4:0.25 E4:0.25 G4:0.25"},{"L":"R:2","R":"D5:2~"},{"L":"R:2","R":"D5:1 R:1"}]},{"id":"song_mwygb4bn1itp","title":"I Miss You (bản 2)","beats":2,"beatType":4,"fifths":0,"pickup":1,"bpm":90,"created":1795751887523,"src":"scan","checked":"","measures":[{"L":"R:1","R":"C6:0.5 D6:0.5"},{"L":"G4+C5+E5:2","R":"E6:1 E6:0.75 E6:0.25"},{"L":"G4+B4+D5:2","R":"D6:0.5 E6:0.5 G6:0.5 C6:0.5~"},{"L":"G4+C5+E5:2","R":"C6:1~ C6:0.75 E6:0.25"},{"L":"G4+B4+D5:2","R":"D6:0.5 E6:0.25 G6:0.25~ G6:0.5 D6:0.5"},{"L":"F4+A4+C5:2","R":"C6:1.5 A5:0.5"},{"L":"E4+G4+B4:1 E4+A4+C5:1","R":"G5:0.5 D6:0.25 C6:0.25~ C6:0.75 G5:0.25"},{"L":"D4+F4+A4:2","R":"F5:0.5 G5:0.25 A5:0.25~ A5:0.5 C6:0.25 D6:0.25~"},{"L":"G3:0.25 D4:0.25 G4:0.25 A4:0.25 R:1","R":"D6:1 C5:0.5 D5:0.5"},{"L":"C3:0.5 G3:0.5 C4:1","R":"G4+C5+E5:1 E5:0.75 E5:0.25"},{"L":"G2:0.5 E3:0.5 B3:1","R":"D5:0.5 E5:0.5 G5:0.5 C5:0.5~"},{"L":"A2:0.5 E3:0.5 A3:1","R":"C5:1~ C5:0.75 E5:0.25"},{"L":"G2:0.5 E3:0.5 G3:1","R":"D5:0.5 E5:0.25 G5:0.25~ G5:0.5 D5:0.5"},{"L":"F2:0.5 C3:0.5 F3:1","R":"C5:1.5 A4:0.5"},{"L":"B2+E3:1 A2+E3:1","R":"G4:0.5 C5:0.5 C5:0.75 G4:0.25"},{"L":"D3:0.5 A3:0.5 D4:1","R":"F4:0.5 G4:0.25 F4:0.25~ F4:0.5 D5:0.25 D4+G4+B4:0.25~"},{"L":"G2:0.5 D3:0.5 G3:1","R":"D4+G4+B4+D5:1 E5:0.5 E5:0.25 D5:0.25"},{"L":"C3:0.5 G3:0.5 C4:1","R":"C5:1 R:0.25 D4:0.25 E4:0.25 G4:0.25"},{"L":"R:2","R":"D5:2~"},{"L":"R:2","R":"D5:1 R:1"}]},{"id":"song_mwygbc167kuk","title":"Giải Cứu Thế Giới Demo","beats":2,"beatType":4,"fifths":0,"pickup":1,"bpm":120,"created":1795751897514,"src":"scan","checked":"","measures":[{"L":"","R":"C6:0.5 D6:0.5"},{"L":"G4+C5+E5:2","R":"E6:1 E6:0.75 E6:0.25"},{"L":"G4+B4+D5:2","R":"D6:0.5 E6:0.5 G6:0.5 C6:0.5~"},{"L":"G4+C5+E5:2","R":"C6:1~ C6:0.75 E6:0.25"},{"L":"G4+B4+D5:2","R":"D6:0.5 E6:0.25 G6:0.25~ G6:0.5 D6:0.5"},{"L":"F4+A4+C5:2","R":"C6:1.5 A5:0.5"},{"L":"E4+G4+B4:1 E4+A4+C5:1","R":"G5:0.5 D6:0.25 C6:0.25~ C6:0.75 G5:0.25"},{"L":"D4+F4+A4:2","R":"F5:0.5 G5:0.25 A5:0.25~ A5:0.5 C6:0.25 D6:0.25~"},{"L":"G3:0.25 D4:0.25 G4:0.25 A4:0.25 R:1","R":"D6:1 C5:0.5 D5:0.5"},{"L":"C3:0.5 G3:0.5 C4:1","R":"G4+C5+E5:1 E5:0.75 E5:0.25"},{"L":"G2:0.5 E3:0.5 B3:1","R":"D5:0.5 E5:0.5 G5:0.5 C5:0.5~"},{"L":"A2:0.5 E3:0.5 A3:1","R":"C5:1~ C5:0.75 E5:0.25"},{"L":"G2:0.5 E3:0.5 G3:1","R":"D5:0.5 E5:0.25 G5:0.25~ G5:0.5 D5:0.5"},{"L":"F2:0.5 C3:0.5 F3:1","R":"C5:1.5 A4:0.5"},{"L":"B2+E3:1 A2+E3:1","R":"G4:0.5 C5:0.5 C5:0.75 G4:0.25"},{"L":"D3:0.5 A3:0.5 D4:1","R":"F4:0.5 G4:0.25 F4:0.25~ F4:0.25 D5:0.5 G4+B4+D5:0.25~"},{"L":"G2:0.5 D3:0.5 G3:1","R":"G4+B4+D5:1 E5:0.5 E5:0.25 D5:0.25"},{"L":"R:1","R":"D5:1"},{"L":"R:2","R":"D5:2~"},{"L":"C3:0.5 G3:0.5 C4:1","R":"C5:1 R:0.25 D4:0.25 E4:0.25 G4:0.25"}]},{"id":"song_mwyghwv7i8mm","title":"Feliz Navidad","beats":4,"beatType":4,"fifths":0,"pickup":0,"bpm":120,"created":1795752204451,"src":"xml","checked":"","measures":[{"L":"","R":"R:1.5 G4:0.5@1 C5:1@4 B4:0.5 C5:0.5"},{"L":"F3:2@2 F3:1 F3:1","R":"A4:4"},{"L":"G3:2@1 G3:1 G3:1","R":"R:1.5 A4:0.5@2 D5:1@5 C5:0.5 A4:0.5"},{"L":"E3:2@3 E3:1 E3:1","R":"G4:4"},{"L":"C3:2@5 C3:1 C3:1","R":"R:1.5 G4:0.5@1 C5:1@4 B4:0.5 C5:0.5"},{"L":"F3:2 F3:1 F3:1","R":"A4:2@2 F4:1@2 A4:0.5@4 A4:0.5"},{"L":"G3:2 G3:1 G3:1","R":"G4:0.5 G4:0.5 G4:0.5 G4:0.5 F4:1 F4:0.5 E4:0.5~"},{"L":"C3+E3+G3:2@5+3+1 C3+E3+G3:1 C3+E3+G3:1","R":"E4:4"},{"L":"C3+E3+G3:1 R:3","R":"R:1.5 G4:0.5 C5:1 B4:0.5 C5:0.5"},{"L":"C3+E3+G3:1 R:3","R":"R:0.5 E5:0.5@5 E5:0.5 E5:0.5 E5:1 D5:0.5 C5:0.5"},{"L":"F3:2@2 F3:1 F3:1","R":"C5:1@3 A4:0.5@1 A4:1 A4:1.5"},{"L":"G3:2 G3:1 G3:1","R":"R:0.5 D5:0.5@4 D5:0.5 D5:0.5 D5:1 C5:0.5@3 A4:0.5@2"},{"L":"E3:2 E3:1 E3:1","R":"A4:1 G4:0.5@1 G4:1 G4:1.5"},{"L":"C3:2 C3:1 C3:1","R":"R:0.5 E5:0.5@5 E5:0.5 E5:0.5 E5:1 D5:0.5 C5:0.5"},{"L":"F3:2 F3:1 F3:1","R":"C5:1@3 A4:0.5@1 A4:1 A4:0.5 D5:0.5@4 C5:0.5"},{"L":"G3:2 G3:1 G3:1","R":"B4:0.5@2 B4:1.5 C5:0.5 D5:1 D5:0.5~"},{"L":"C3+E3+G3:2 C3+E3+G3:1 C3+E3+G3:1","R":"D5:1 C5:2 R:1"},{"L":"C3+E3+G3:1 R:3","R":"R:0.5 E5:0.5@5 E5:0.5 E5:0.5 E5:1 D5:0.5 C5:0.5"},{"L":"C3+E3+G3:1 R:3","R":""}]}];
 let idb=null,sample=null,lib=[],saveT={},aiKey='',aiModel='claude-opus-5-5';
 const libSay=t=>{$('libst').textContent=t};
 function readLocal(){try{return JSON.parse(localStorage.getItem('pm2_lib')||'[]')}catch(e){return[]}}
@@ -847,6 +926,12 @@ function seg(id,cb){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)r
 seg('mode',v=>{mode=v;stop(true);resetMarks();say(v==='listen'?'Bấm Bắt đầu để nghe mẫu':'Bấm Bắt đầu để luyện')});
 seg('hand',v=>{hand=v;stop(true);resetMarks()});
 $('bpm').oninput=e=>{$('bpmv').textContent=e.target.value;if(run&&run.mode!=='wait')start()};
+const bump=d=>{const b=$('bpm');b.value=Math.max(20,Math.min(220,+b.value+d));b.oninput({target:b})};
+$('bpmDn').onclick=()=>bump(-5);$('bpmUp').onclick=()=>bump(5);
+$('pmOn').onclick=pmOn;$('pmOff').onclick=pmOff;
+$('kbs').onchange=()=>{pmLayout();if(S){lastZ=Z();render()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&PM())pmOff()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PM())setTimeout(pmLayout,50)});
 $('start').onclick=()=>start();$('stop').onclick=()=>stop();
 $('reset').onclick=()=>{stop(true);resetMarks();setCursor(0);cnt={ok:0,bad:0,miss:0,err:[]};counters();say('Đã làm lại từ đầu')};
 $('names').onchange=e=>{names=e.target.value;for(const m in keys)if(keys[m].classList.contains('w'))keys[m].textContent=nameOf(+m)};
@@ -872,8 +957,8 @@ $('midi').onclick=async()=>{
 
 /* ---------- Khởi động ---------- */
 let lastZ=0,rT=null;
-const refit=()=>{clearTimeout(rT);rT=setTimeout(()=>{if(!S||!VF||run)return;const z=Z();if(Math.abs(z-lastZ)>.02){lastZ=z;render()}if(LAND.matches)$('ctl').scrollIntoView({block:'start'})},250)};
-addEventListener('resize',refit);LAND.addEventListener?.('change',refit);
+const refit=()=>{pmLayout();clearTimeout(rT);rT=setTimeout(()=>{pmLayout();if(!S||!VF||run)return;const z=Z();if(Math.abs(z-lastZ)>.02){lastZ=z;render()}},250)};
+addEventListener('resize',refit);addEventListener('orientationchange',refit);
 lib=[];renderLib();
 openRec(presetRec(PRESETS[0],0));drawHist();
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
@@ -886,7 +971,10 @@ function loadScript(src){return new Promise((ok,no)=>{const s=document.createEle
 (async()=>{
  try{aiKey=localStorage.getItem('pm_key')||'';aiModel=localStorage.getItem('pm_model')||aiModel}catch(e){}
  $('aiKey').value=aiKey;$('aiModel').value=aiModel;setAI();
- try{idb=await idbOpen();lib=(await tx('readonly',st=>st.getAll()))||[];libSay(lib.length?lib.length+' bài – lưu trong trình duyệt này. Dùng “Sao lưu” để chuyển sang máy khác.':'Thư viện trống – bài sẽ được lưu trong trình duyệt này.')}
+ try{idb=await idbOpen();lib=(await tx('readonly',st=>st.getAll()))||[];
+  let done=[];try{done=JSON.parse(localStorage.getItem('pm_seeded')||'[]')}catch(e){}
+  for(const r of SEED){if(done.includes(r.id))continue;if(!lib.some(x=>x.id===r.id)){const rec={...JSON.parse(JSON.stringify(r)),updated:r.created,best:0,last:0,pics:[]};lib.push(rec);await tx('readwrite',st=>st.put(pack(rec)))}done.push(r.id)}
+  try{localStorage.setItem('pm_seeded',JSON.stringify(done))}catch(e){}libSay(lib.length?lib.length+' bài – lưu trong trình duyệt này. Dùng “Sao lưu” để chuyển sang máy khác.':'Thư viện trống – bài sẽ được lưu trong trình duyệt này.')}
  catch(e){libSay('Trình duyệt không cho lưu (chế độ ẩn danh?) – bài chỉ giữ trong lúc mở trang.')}
  renderLib();fillSongSel();
 })();

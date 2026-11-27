@@ -169,7 +169,9 @@ body.pm .sndtip{display:none!important}
 body.pm .kbwrap{flex:none;padding:0 4px 4px;border-radius:0 0 10px 10px}
 body.pm .kb{height:var(--kbh,44vh);min-height:100px}
 body.pm .w{font-size:12px;padding-bottom:6px}
-body.pm .w[data-f]::before{bottom:24px;width:26px;height:26px;line-height:26px;font-size:15px}
+body.pm .w[data-f]::before{bottom:24px;width:var(--fd,26px);height:var(--fd,26px);line-height:var(--fd,26px);font-size:calc(var(--fd,26px)*.58)}
+body.pm .b[data-f]::before{width:var(--fb,22px);height:var(--fb,22px);line-height:var(--fb,22px);font-size:calc(var(--fb,22px)*.6)}
+body.pm.kfit .w{font-size:10px;padding-bottom:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -192,6 +194,7 @@ body.pm .w[data-f]::before{bottom:24px;width:26px;height:26px;line-height:26px;f
   <button class="pri" id="start">▶ Bắt đầu</button><button id="stop">■ Dừng</button><button id="reset">↺ Làm lại</button>
   <label class="chk"><input type="checkbox" id="metro"> Máy đếm nhịp</label>
   <label class="chk"><input type="checkbox" id="fing" checked> Số ngón tay</label>
+  <label class="f pmonly">Độ rộng phím<select id="kbw"><option value="fit" selected>Hiện hết phím</option><option value="mid">Phím vừa</option><option value="big">Phím to</option></select></label>
   <label class="f pmonly">Cỡ phím<select id="kbs"><option value="0">Phím tự động</option><option value="0.3">Phím thấp</option><option value="0.38">Phím vừa</option><option value="0.46">Phím cao</option><option value="0.54">Phím rất cao</option></select></label>
   <label class="f">Cỡ nốt<select id="zoom"><option value="0.85">Nhỏ</option><option value="1" selected>Vừa</option><option value="1.25">Lớn</option><option value="1.5">Rất lớn</option></select></label>
   <label class="f np">Chữ trên phím<select id="names"><option value="c">Chỉ C (C4…)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></label>
@@ -593,7 +596,10 @@ function drawKeys(){
  let lo=Math.min(...S.notes.map(n=>n.midi),48),hi=Math.max(...S.notes.map(n=>n.midi),83);lo-=lo%12;hi+=11-hi%12;
  const kb=$('kb');kb.innerHTML='';for(const k in keys)delete keys[k];
  const whites=[];for(let m=lo;m<=hi;m++)if(![1,3,6,8,10].includes(m%12))whites.push(m);
- kb.style.minWidth=whites.length*(PM()?Math.max(40,Math.min(60,$('kbwrap').clientWidth/15)):30)+'px';
+ const kw=PM()?$('kbw').value:'';document.body.classList.toggle('kfit',kw==='fit');
+ const avail=$('kbwrap').clientWidth-8,per=kw==='fit'?avail/whites.length:kw==='mid'?Math.max(32,avail/whites.length):kw==='big'?Math.max(46,Math.min(64,avail/14)):30;
+ kb.style.minWidth=kw==='fit'?'0':whites.length*per+'px';
+ const r=document.documentElement.style;r.setProperty('--fd',Math.round(Math.max(16,Math.min(26,per*.8)))+'px');r.setProperty('--fb',Math.round(Math.max(14,Math.min(22,per*.62)))+'px');
  whites.forEach(m=>{const d=document.createElement('div');d.className='w';d.dataset.m=m;d.textContent=nameOf(m);kb.appendChild(d);keys[m]=d});
  const bw=58/whites.length;
  for(let m=lo;m<=hi;m++)if([1,3,6,8,10].includes(m%12)){const i=whites.indexOf(m-1),d=document.createElement('div');d.className='b';d.dataset.m=m;d.style.left=((i+1)/whites.length*100-bw/2)+'%';d.style.width=bw+'%';kb.appendChild(d);keys[m]=d}
@@ -929,6 +935,7 @@ $('bpm').oninput=e=>{$('bpmv').textContent=e.target.value;if(run&&run.mode!=='wa
 const bump=d=>{const b=$('bpm');b.value=Math.max(20,Math.min(220,+b.value+d));b.oninput({target:b})};
 $('bpmDn').onclick=()=>bump(-5);$('bpmUp').onclick=()=>bump(5);
 $('pmOn').onclick=pmOn;$('pmOff').onclick=pmOff;
+$('kbw').onchange=()=>{if(S){drawKeys();hints([])}};
 $('kbs').onchange=()=>{pmLayout();if(S){lastZ=Z();render()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PM())pmOff()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PM())setTimeout(pmLayout,50)});

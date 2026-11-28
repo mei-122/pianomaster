@@ -5,223 +5,236 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PianoMaster">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#17120e">
+<meta name="apple-mobile-web-app-title" content="Mei Hanzi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f5f3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>PianoMaster – Luyện đàn</title>
+<title>Mei Hanzi · Phòng luyện đàn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: phòng tập ấm, gọn, như một gia sư kiên nhẫn
-   IDEA: giá nhạc của đàn piano – tờ nhạc in thật trên giá, phím đàn bên dưới
-   PICTURE: khuông nhạc kép khắc in chuẩn (VexFlow) + bàn phím lớn sáng theo tay
-   COLOUR and TYPE: gỗ mun #17120e, giấy trắng, tay phải xanh lá, tay trái cam; Sora + DM Sans
-   LAYOUT: điều khiển → giá nhạc → bàn phím → kiểm tra/sửa → quét AI → thư viện → kết quả */
-:root{color-scheme:light dark;--bg:light-dark(#f7f2e8,#14100c);--card:light-dark(#fffdf8,#1f1913);--ink:light-dark(#1b1510,#f3ece0);--mute:light-dark(#6f6357,#a89a8a);--line:light-dark(#e3d9c8,#3a3027);--wood:#17120e;--R:#1fae5b;--L:#ff7a45;--ok:#16a05c;--bad:#e2343d;--blue:#2563d9}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Giao diện Mei Hanzi V6 – tối giản đen · trắng · xám. Bộ vẽ khuông nhạc (VexFlow) giữ nguyên của PianoMaster. */
+:root{--bg:#f5f5f3;--paper:#ffffff;--ink:#202020;--muted:#777777;--line:#ddddda;--soft:#eeeeec;--tan:#555555;--tan2:#d2d2cf;--shadow:0 2px 8px rgba(48,38,25,.045);
+ --R:#a33b4a;--Rk:#f3dadd;--L:#4a5568;--Lk:#dfe3ea;--ok:#3f7d58;--bad:#c0392b;--blue:#555555}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-h1{font:700 clamp(24px,4vw,34px)/1.05 Sora,sans-serif;margin:0}
-h2{font:700 20px/1.2 Sora,sans-serif;margin:0 0 10px}
-.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 40px}
-header{margin-bottom:12px}
-.sub{color:var(--mute);font-size:14px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
-select,button,input,textarea{font:inherit;font-size:16px}
-select,input[type=text],input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
-button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer;font-weight:500}
-button:disabled{opacity:.5;cursor:wait}
-button.pri{background:var(--wood);color:#f7f2e8;border-color:var(--wood)}
-:root:not([data-theme=light]) button.pri{background:light-dark(var(--wood),#f3ece0);color:light-dark(#f7f2e8,#17120e)}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:transparent}
-.seg button.on{background:var(--wood);color:#f7f2e8}
-.tempo{display:flex;align-items:center;gap:8px}.tempo input{width:120px;accent-color:var(--blue)}
-.tempo b{font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
-.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.chk{display:flex;gap:6px;align-items:center;font-size:14px;min-height:44px}
-.stand{margin-top:14px;background:var(--wood);border-radius:18px 18px 0 0;padding:14px 14px 0}
-.sheet{background:#fff;border-radius:10px;overflow-x:auto;overflow-y:hidden;position:relative;min-height:200px}
-.ttl{position:sticky;left:0;display:inline-block;padding:8px 12px 0;font:700 15px Sora,sans-serif;color:#1b1510}
+body{margin:0;background:var(--bg);color:var(--ink);font:12px/1.5 "Be Vietnam Pro",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--tan);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.app{max-width:1500px;margin:auto;padding:13px 18px 28px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.mark{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:9px;display:grid;place-items:center;font-size:19px;background:#fbf8f1;flex:none}
+.brand h1{font-size:20px;line-height:1.2;letter-spacing:-.7px;margin:0;font-weight:700}.slogan{color:var(--muted);font-size:10px;margin-top:2px}.slogan b{color:var(--tan);font-weight:700}
+.head-actions{display:flex;gap:7px;flex:none}
+.quiet,.btn,.mini,.icon{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 11px}.quiet{background:transparent}
+.btn.dark{background:var(--ink);color:#fffaf8;border-color:var(--ink)}.btn.tan{background:var(--soft);border-color:var(--tan2)}
+.count{font-size:10px;color:var(--muted);font-weight:400}
+nav{display:flex;align-items:center;gap:22px;padding:8px 10px 11px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px;color:var(--muted);font-weight:500}
+nav span{cursor:pointer}nav .current{color:var(--ink);font-weight:700;border-bottom:2px solid var(--tan);padding-bottom:9px;margin-bottom:-11px;cursor:default}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px;align-items:start}
+main{min-width:0}.card{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:12px 13px;margin-bottom:10px;box-shadow:var(--shadow)}
+.controls{display:grid;grid-template-columns:minmax(190px,1.25fr) auto auto minmax(120px,.8fr);gap:10px;align-items:end}
+.field label,.cap{display:block;font-size:10px;color:var(--muted);margin:0 0 5px;text-transform:uppercase}
+select{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding:8px 9px;width:100%;min-width:0}
+.select-song{font-weight:600}.group{display:flex;gap:5px;align-items:center}.group select{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafaf8}.seg button{border:0;border-right:1px solid var(--line);background:transparent;padding:8px 10px;white-space:nowrap}.seg button:last-child{border-right:0}.seg button.on{background:var(--ink);color:#fffaf8}
+.tempo{display:flex;gap:7px;align-items:center}.tempo input{width:85px;accent-color:var(--tan)}.tempo b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.transport{display:flex;gap:7px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:11px;padding-top:10px}
+.transport+.transport{margin-top:8px}
+.icon{width:37px;height:35px;display:grid;place-items:center;font-size:16px;padding:0}.icon.play{background:var(--ink);color:#fff;border-color:var(--ink)}.icon svg{width:14px;height:14px;fill:currentColor}
+.sep{height:25px;width:1px;background:var(--line);margin:0 3px}
+.check{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--muted);cursor:pointer}.check input{accent-color:var(--tan);margin:0}
+.small{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding:6px 9px;white-space:nowrap}.small.on{background:var(--soft);border-color:var(--tan2)}
+.measurebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.measurebar select{width:66px;padding:6px}
+.icon-toggle{position:relative;border:1px solid var(--line);border-radius:7px;background:#fafaf8;padding:5px 9px;min-height:32px;color:var(--ink)}
+.icon-toggle:has(input:checked){background:var(--soft);border-color:var(--tan2)}
+.icon-toggle input{position:absolute;opacity:0;width:1px;height:1px}.icon-toggle span{font-size:18px;line-height:1.1}
+.tfield{width:auto}.tfield select{width:auto}
+.status{margin-left:auto;color:var(--muted);font-size:10px}
+#pmOff,.pmonly,label.pmonly{display:none}
+/* Bản nhạc gốc PianoMaster (VexFlow) */
+.score-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.score-title{font-size:13px;font-weight:700}.score-sub{font-size:10px;color:var(--muted);margin-top:1px}.score-tools{display:flex;gap:5px;align-items:center}
+.sheet{overflow-x:auto;overflow-y:hidden;border-top:1px solid #eee8dd;padding-top:5px;position:relative;min-height:200px;background:#fff;-webkit-overflow-scrolling:touch}
 #svgbox svg{display:block}
-#svgbox .wait{padding:40px 16px;color:#6f6357}
-#svgbox svg text{font-family:"DM Sans",Arial,sans-serif}
+#svgbox .wait{padding:40px 16px;color:var(--muted)}
+#svgbox svg text{font-family:"Be Vietnam Pro",Arial,sans-serif}
 #svgbox .curR path,#svgbox .curR rect,#svgbox .curR text{fill:var(--R)!important;stroke:var(--R)!important}
 #svgbox .curL path,#svgbox .curL rect,#svgbox .curL text{fill:var(--L)!important;stroke:var(--L)!important}
 #svgbox .ok path,#svgbox .ok text{fill:var(--ok)!important;stroke:var(--ok)!important}
 #svgbox .miss path,#svgbox .miss text{fill:var(--bad)!important;stroke:var(--bad)!important}
 #svgbox .dim{opacity:.32}
-#svgbox .mhit{fill:transparent;cursor:pointer}#svgbox .mhit:hover{fill:rgba(37,99,217,.06)}
-#svgbox .msel{fill:rgba(37,99,217,.09)}
-.status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:#e9dfcf;padding:10px 4px;font-size:15px}
-.status b{color:#fff;font-variant-numeric:tabular-nums}
-.prog{flex:1 1 200px;height:8px;background:#3a3027;border-radius:8px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--R),var(--blue))}
-.msg{font-weight:700;color:#fff}.msg.bad{color:#ff9a9e}.msg.ok{color:#7ee2a8}
-.kbwrap{overflow-x:auto;background:var(--wood);border-radius:0 0 18px 18px;padding:0 14px 16px}
-.felt{height:6px;background:#a3262b;border-radius:3px 3px 0 0}
-.kb{position:relative;height:clamp(150px,24vw,200px);display:flex;user-select:none;-webkit-user-select:none;touch-action:none}
-.w{flex:1;background:linear-gradient(#fbf8ef,#efe9dc);border:1px solid #a59a8a;border-top:0;border-radius:0 0 6px 6px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:13px;color:#9b9183;font-weight:500}
-.b{position:absolute;top:0;height:62%;background:linear-gradient(#2a2420,#060504);border-radius:0 0 5px 5px;z-index:2;border:1px solid #000}
-.w.hR,.b.hR{background:var(--R)}.w.hL,.b.hL{background:var(--L)}.w.hR,.w.hL{color:#fff}
-.w[data-f]::before,.b[data-f]::before{content:attr(data-f);position:absolute;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;font:700 15px/26px Sora,sans-serif;text-align:center;background:#fff;color:#1b1510}
-.w[data-f]::before{bottom:34px}.b[data-f]::before{bottom:12px;width:22px;height:22px;line-height:22px;font-size:13px}
-.w.down{background:#d8d2c6}.b.down{background:#555}
-.w.good,.b.good{background:var(--ok)!important}.w.wrong,.b.wrong{background:var(--bad)!important}
-.w.auto,.b.auto{box-shadow:inset 0 -12px 0 rgba(37,99,217,.35)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.grid .card{margin-top:16px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;min-height:32px;background:var(--bg)}
-.chip.bad{border-color:var(--bad);color:var(--bad)}.chip.ok{border-color:var(--ok);color:var(--ok)}
-.medit{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
-.medit input{width:100%;font:15px/1.3 ui-monospace,Menlo,monospace}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.imgs{display:flex;gap:10px;overflow-x:auto;margin-top:10px}
-.imgs img{height:150px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
-.imgs img.big{height:auto;max-width:100%;cursor:zoom-out}
-.scan{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start}
-.drop{border:2px dashed var(--line);border-radius:12px;min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:var(--mute);font-size:14px;position:relative;overflow:hidden;background:var(--bg)}
-.drop.over{border-color:var(--blue)}.drop img{max-width:100%;max-height:260px;display:block;border-radius:6px}
-#scanst{font-size:14px;color:var(--mute)}#scanst.bad{color:var(--bad)}#scanst.ok{color:var(--ok)}
-.log{font-size:14px;color:var(--mute);margin:8px 0 0;padding-left:18px}
-details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}
-textarea{width:100%;min-height:160px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;font:14px/1.5 ui-monospace,Menlo,monospace}
-.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.li .act{display:flex;gap:6px;flex-wrap:wrap}.li.on b{color:var(--blue)}
-.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.big{font:700 clamp(44px,8vw,60px)/1 Sora,sans-serif}.stars{font-size:28px;letter-spacing:4px;color:#e6a817}
-.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.rows div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
-.rows b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-.rows .g b{color:var(--ok)}.rows .r b{color:var(--bad)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.help{color:var(--mute);font-size:14px}.help kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;font-size:13px}
-.empty{color:var(--mute);font-size:14px}
-@media(max-width:760px){.grid,.scan{grid-template-columns:minmax(0,1fr)}.rows{grid-template-columns:repeat(2,minmax(0,1fr))}.tempo input{width:90px}}
-.rot{display:none;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#2b231c;color:#f3ece0;font-size:14px}
-.sndtip{display:none;margin-top:8px;font-size:14px;color:var(--bad)}
+#svgbox .mhit{fill:transparent;cursor:pointer}#svgbox .mhit:hover{fill:rgba(0,0,0,.035);stroke:#444;stroke-width:1;stroke-dasharray:4 3}
+#svgbox .msel{fill:rgba(0,0,0,.05)}
+/* Bàn phím */
+.kbcard{margin-bottom:10px}
+.practice{display:flex;align-items:center;gap:9px;background:#242424;color:#fff;padding:7px 10px;border-radius:7px 7px 0 0;font-size:10px;flex-wrap:wrap}
+.practice .muted{color:#c5c5c0}.practice b{color:#fff;font-variant-numeric:tabular-nums}
+.msg{font-weight:700;color:#fff}.msg.bad{color:#ff9a9e}.msg.ok{color:#9fe0b8}
+.prog{flex:1 1 120px;height:4px;background:#5b5b55;border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#cfcfca}
+.sndtip{display:none;margin:6px 0 0;font-size:11px;color:var(--bad)}
+.rot{display:none;margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#242424;color:#f5f5f3;font-size:11px}
 @media(orientation:portrait) and (pointer:coarse) and (max-width:700px){.rot{display:block}}
-@media(orientation:landscape) and (pointer:coarse){
- .wrap{padding:max(env(safe-area-inset-top),4px) max(env(safe-area-inset-right),8px) 24px max(env(safe-area-inset-left),8px)}
- header{display:none}
- #ctl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
- #ctl::-webkit-scrollbar{display:none}
- #ctl .bar{flex:none;flex-wrap:nowrap;gap:6px;padding:4px 6px;margin:0!important;border-radius:10px}
- #ctl label.f,#ctl .f>.sub{font-size:0;gap:0}
- #ctl button,#ctl select{min-height:38px;padding:0 10px;font-size:15px}
- #ctl .chk{min-height:38px;font-size:13px}
- #midi,#midisnd,#midist,label.chk:has(#midisnd){display:none}
- .tempo input{width:90px}
- .stand{margin-top:6px;padding:6px 6px 0;border-radius:12px 12px 0 0}
- .status{padding:4px 2px;font-size:13px;gap:4px 12px}
- .kbwrap{padding:0 6px 6px;border-radius:0 0 12px 12px}
- .kb{height:34dvh;min-height:110px}
- .w{font-size:11px;padding-bottom:4px}
- .w[data-f]::before{bottom:18px;width:22px;height:22px;line-height:22px;font-size:13px}
-}
-/* ---- Giao diện gọn ---- */
-header{display:flex;align-items:center;gap:12px}
-header .logo{width:46px;height:46px;border-radius:12px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-header .sub{margin-top:2px}
-#ctl .bar{box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.pmbtn{background:linear-gradient(135deg,#1fae5b,#2563d9)!important;color:#fff!important;border:0!important;font-weight:700!important}
-.tmb{min-height:36px!important;width:36px;padding:0!important;font-weight:700}
-details.card>summary{font:700 20px/1.2 Sora,sans-serif;color:var(--ink);list-style:none}
-details.card>summary::-webkit-details-marker{display:none}
-details.card>summary::after{content:" ▾";color:var(--mute);font-size:16px}
-details.card[open]>summary::after{content:" ▴"}
-details.card[open]>summary{margin-bottom:10px}
-#pmOff,.pmonly,label.f.pmonly{display:none}
-body.pm label.f.pmonly{display:flex}
-@media(pointer:coarse){#midi,label.chk:has(#midisnd),#midist{display:none}}
+.kbwrap{overflow-x:auto;background:#fafaf8;border:1.5px solid var(--tan2);border-top:0;border-radius:0 0 8px 8px;padding:0 0 2px;-webkit-overflow-scrolling:touch}
+.felt{display:none}
+.kb{position:relative;height:clamp(102px,15vw,170px);display:flex;user-select:none;-webkit-user-select:none;touch-action:none}
+.w{flex:1;background:linear-gradient(#fff,#f4f0e8);border:1px solid #bdb5a8;border-top:0;border-radius:0 0 4px 4px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:#948b7e;font-size:9px}
+.b{position:absolute;top:0;height:62%;background:linear-gradient(90deg,#111,#333 50%,#111);border:1px solid #111;border-radius:0 0 4px 4px;z-index:2}
+.w.hR{background:var(--Rk);color:#29231d;font-weight:700}.b.hR{background:var(--R)}
+.w.hL{background:var(--Lk);color:#29231d;font-weight:700}.b.hL{background:var(--L)}
+.w[data-f]::before,.b[data-f]::before{content:attr(data-f);position:absolute;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;font:700 12px/22px "Be Vietnam Pro",sans-serif;text-align:center;background:#202020;color:#fff}
+.w[data-f]::before{bottom:24px}.b[data-f]::before{bottom:10px;width:18px;height:18px;line-height:18px;font-size:11px;background:#fff;color:#202020}
+.w.down{background:#dcdcd8}.b.down{background:#555}
+.w.good,.b.good{background:var(--ok)!important}.w.wrong,.b.wrong{background:var(--bad)!important}
+.w.auto,.b.auto{box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
+/* Thẻ phụ bên phải */
+.side .card{padding:12px}.side-title{font-size:12px;font-weight:700;margin-bottom:8px}
+.stat{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee8df;color:var(--muted);font-size:10px}.stat strong{color:var(--ink);font-size:10px;text-align:right}
+.progress{height:5px;background:#eee8df;border-radius:9px;margin-top:9px;overflow:hidden}.progress i{display:block;height:100%;background:var(--tan);width:0}
+.quote{font-size:13px;line-height:1.65;font-weight:600}.quote small{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:5px}
+/* Kiểm tra, sửa, quét, kết quả */
+h2{font-size:13px;font-weight:700;margin:0 0 8px}
+.sub{color:var(--muted);font-size:11px}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+label.f{display:flex;flex-direction:column;font-size:10px;color:var(--muted);gap:3px}
+input[type=text],input[type=number],input[type=password]{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding:8px 9px;min-height:34px}
+textarea{width:100%;min-height:160px;border-radius:8px;border:1px solid var(--line);background:#fafaf8;padding:8px;font:12px/1.5 ui-monospace,Menlo,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;background:#fafaf8}
+.chip.bad{border-color:var(--bad);color:var(--bad)}.chip.ok{border-color:var(--ok);color:var(--ok)}
+.medit{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:9px;background:#fafaf8;border:1px solid var(--line)}
+.medit input{width:100%;font:13px/1.3 ui-monospace,Menlo,monospace}
+.imgs{display:flex;gap:10px;overflow-x:auto;margin-top:10px}
+.imgs img{height:140px;border-radius:7px;border:1px solid var(--line);cursor:zoom-in;background:#fff}.imgs img.big{height:auto;max-width:100%;cursor:zoom-out}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:28px}
+.scan{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start}
+.drop{border:1.5px dashed var(--tan2);border-radius:10px;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:var(--muted);font-size:11px;position:relative;overflow:hidden;background:#fafaf8}
+.drop.over{border-color:var(--ink)}.drop img{max-width:100%;max-height:240px;display:block;border-radius:6px}
+#scanst{font-size:11px;color:var(--muted)}#scanst.bad{color:var(--bad)}#scanst.ok{color:var(--ok)}
+.log{font-size:11px;color:var(--muted);margin:8px 0 0;padding-left:18px}
+.file{position:relative;overflow:hidden;display:inline-flex}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.big{font-size:40px;font-weight:700;line-height:1}.stars{font-size:20px;letter-spacing:3px;color:#555}
+.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.rows div{background:#fafaf8;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:10px;color:var(--muted)}
+.rows b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}.rows .g b{color:var(--ok)}.rows .r b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--muted);padding:14px;text-align:center}
+#check button:not(.chip),#scancard button{border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:7px 11px}
+#check button.pri,#scancard button.pri{background:var(--ink);color:#fffaf8;border-color:var(--ink)}
+#check .medit button{padding:6px 9px}
+.help p{color:var(--muted);font-size:12px}.help kbd{background:#fafaf8;border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit;font-size:11px}
+/* Hộp thoại thư viện / cài đặt / hướng dẫn */
+dialog{border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:84vh;padding:0;box-shadow:0 18px 60px #201a1240}
+dialog::backdrop{background:#211d1880;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.modal-head h2{font-size:15px;margin:0}
+.modal-body{padding:12px 16px;max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:7px;flex-wrap:wrap}
+.li{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.li b{display:block;font-size:12px}.li .sub{font-size:10px}.li.on b{text-decoration:underline}
+.li .act{display:flex;gap:5px;flex-shrink:0}.li .act button{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding:6px 8px;font-size:10px}
+.li input{width:100%}
+.setgroup{padding:10px 0;border-bottom:1px solid var(--line)}.setgroup:last-child{border:0}.setgroup h3{font-size:12px;margin:0 0 6px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#242424;color:#fff;padding:9px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:100}.toast.show{opacity:1}
+@media(max-width:950px){.workspace{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.side .card{margin:0}.controls{grid-template-columns:1.2fr 1fr 1fr}.controls .tempo-field{grid-column:span 3}}
+@media(max-width:650px){.app{padding:10px 9px 20px}.brand h1{font-size:17px}.slogan{font-size:9px}.head-actions .quiet.hide-s{display:none}nav{gap:15px;overflow:auto;white-space:nowrap;font-size:10px}
+ .controls{grid-template-columns:1fr 1fr}.controls .song-field,.controls .field:nth-child(2){grid-column:span 2}.controls .field:nth-child(2) .seg button{flex:1}.controls .tempo-field{grid-column:auto}.tempo input{width:65px}.transport{gap:6px}.status{width:100%;margin:0}
+ .side{grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:span 2}.score-title{font-size:12px}.score-tools .small{font-size:9px;padding:6px}.kb{height:96px}.grid2,.scan{grid-template-columns:1fr}.rows{grid-template-columns:repeat(2,1fr)}}
+/* iPhone/iPad: chữ ô nhập ≥16px để Safari không tự phóng to */
+@media(pointer:coarse){select,input[type=text],input[type=number],input[type=password],textarea{font-size:16px}.seg button,.small,.icon,.quiet,.btn{min-height:36px}#midiGroup{display:none}}
 /* ---- Chế độ ngang (luyện toàn màn hình) ---- */
-body.pm{overflow:hidden;height:100%;position:fixed;inset:0;background:var(--wood)}
-body.pm #play{position:fixed;left:0;top:0;width:var(--pw,100vw);height:var(--ph,100vh);z-index:40;background:var(--wood);display:flex;flex-direction:column;
+body.pm{overflow:hidden;height:100%;position:fixed;inset:0;background:#f5f5f3}
+body.pm #play{position:fixed;left:0;top:0;width:var(--pw,100vw);height:var(--ph,100vh);z-index:40;background:var(--bg);display:flex;flex-direction:column;
  padding:max(env(safe-area-inset-top),4px) max(env(safe-area-inset-right),6px) max(env(safe-area-inset-bottom),4px) max(env(safe-area-inset-left),6px);overflow:hidden}
 body.pm.rot90 #play{transform-origin:0 0;transform:translateX(var(--vw,100vw)) rotate(90deg);padding:6px max(env(safe-area-inset-top),8px) 4px max(env(safe-area-inset-bottom),8px)}
-body.pm #pmOn,body.pm .rot,body.pm .np{display:none!important}
+body.pm #pmOn,body.pm .rot,body.pm .np,body.pm .score-head{display:none!important}
 body.pm #pmOff,body.pm .pmonly{display:inline-flex;align-items:center}
-body.pm #ctl{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body.pm label.f.pmonly,body.pm .field.pmonly{display:flex}
+body.pm #ctl{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 6px;margin:0;border-radius:9px;align-items:center}
 body.pm #ctl::-webkit-scrollbar{display:none}
-body.pm #ctl .bar:nth-child(2){order:-1}
-body.pm #ctl .bar{flex:none;flex-wrap:nowrap;gap:5px;padding:2px 5px;margin:0!important;border-radius:10px;background:#2a2119;border-color:#3a3027;color:#f3ece0}
-body.pm #ctl label.f,body.pm #ctl .f>.sub{font-size:0;gap:0}
-body.pm #ctl button,body.pm #ctl select{min-height:34px;padding:0 9px;font-size:14px;background:#3a3027;color:#f3ece0;border-color:#4d4135}
-body.pm #ctl .seg{border-color:#4d4135}body.pm #ctl .seg button{border:0}
-body.pm #ctl .seg button.on{background:#f3ece0;color:#17120e}
-body.pm #ctl button.pri{background:#f3ece0;color:#17120e}
-body.pm #ctl .chk{min-height:34px;font-size:13px;color:#e9dfcf}
-body.pm #ctl .tempo b{color:#fff}
-body.pm .stand{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:4px;padding:4px 4px 0;border-radius:10px 10px 0 0}
-body.pm .sheet{flex:1 1 auto;min-height:0;overflow-y:hidden;border-radius:8px}
-body.pm .ttl{padding:2px 10px 0;font-size:13px}
-body.pm .status{flex:none;padding:2px 4px;font-size:13px;gap:2px 12px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
-body.pm .status .prog{min-width:60px}
+body.pm #ctl .controls,body.pm #ctl .transport,body.pm #ctl .measurebar{display:flex;flex:none;flex-wrap:nowrap;gap:5px;border:0;margin:0;padding:0;align-items:center}
+body.pm #ctl .transport.t1{order:-1}
+body.pm #ctl .field label,body.pm #ctl label.f{font-size:0;margin:0;gap:0}
+body.pm #ctl .field,body.pm #ctl .group{flex:none}
+body.pm #ctl select{width:auto;padding:6px 7px}
+body.pm #ctl .status{display:none}
+body.pm .stand{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:4px 0 0;padding:4px 4px 0;border-radius:9px 9px 0 0}
+body.pm .sheet{flex:1 1 auto;min-height:0;overflow-y:hidden;border-top:0;padding-top:0}
+body.pm .kbcard{flex:none;margin:0}
+body.pm .practice{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;border-radius:0;padding:3px 8px}
 body.pm .sndtip{display:none!important}
-body.pm .kbwrap{flex:none;padding:0 4px 4px;border-radius:0 0 10px 10px}
-body.pm .kb{height:var(--kbh,44vh);min-height:100px}
-body.pm .w{font-size:12px;padding-bottom:6px}
-body.pm .w[data-f]::before{bottom:24px;width:var(--fd,26px);height:var(--fd,26px);line-height:var(--fd,26px);font-size:calc(var(--fd,26px)*.58)}
-body.pm .b[data-f]::before{width:var(--fb,22px);height:var(--fb,22px);line-height:var(--fb,22px);font-size:calc(var(--fb,22px)*.6)}
-body.pm.kfit .w{font-size:10px;padding-bottom:4px}
+body.pm .kb{height:var(--kbh,44vh);min-height:90px}
+body.pm .w{font-size:11px;padding-bottom:4px}
+body.pm .w[data-f]::before{bottom:22px;width:var(--fd,22px);height:var(--fd,22px);line-height:var(--fd,22px);font-size:calc(var(--fd,22px)*.58)}
+body.pm .b[data-f]::before{width:var(--fb,18px);height:var(--fb,18px);line-height:var(--fb,18px);font-size:calc(var(--fb,18px)*.6)}
+body.pm.kfit .w{font-size:9px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><img class="logo" src="/apple-touch-icon.png" alt=""><div><h1>PianoMaster · Phòng luyện đàn</h1>
-<div class="sub">Bản nhạc in gọn như sách, có số ngón tay, chạy cùng bàn phím và chấm điểm từng nốt. Bài quét hoặc mở từ tệp được lưu vào thư viện để luyện tiếp lần sau.</div></div></header>
-
+<div class="app">
+<header>
+ <div class="brand"><div class="mark" aria-hidden="true">♬</div><div><h1>Mei Hanzi</h1><div class="slogan">Chỉ cần bạn tốt hơn hôm qua <b>1%.</b></div></div></div>
+ <div class="head-actions"><button class="quiet" id="openLib">♫ Thư viện <span class="count" id="libc">0</span></button><button class="quiet hide-s" id="openHelp">Hướng dẫn</button><button class="quiet" id="openSet" aria-label="Cài đặt">⚙</button></div>
+</header>
+<nav><span class="current">Luyện đàn</span><span id="navLib" role="button" tabindex="0">Thư viện bài hát</span><span id="navProg" role="button" tabindex="0">Theo dõi tiến bộ</span><span id="navHelp" role="button" tabindex="0">Kiến thức &amp; Mẹo</span></nav>
+<div class="workspace">
+<main>
 <div id="play">
-<div id="ctl"><div class="bar" role="toolbar" aria-label="Chọn bài và chế độ">
-  <label class="f">Bài nhạc<select id="song"></select></label>
-  <button type="button" id="goscan" class="np">📷 Quét ảnh sheet</button>
-  <label class="file np"><button type="button" tabindex="-1">📄 Mở MusicXML</button><input id="file" type="file" accept=".xml,.musicxml,.mxl" aria-label="Mở tệp MusicXML"></label>
-  <div class="f"><span class="sub">Chế độ</span><div class="seg" id="mode"><button data-v="listen">Nghe mẫu</button><button data-v="wait" class="on">Chờ đánh đúng</button><button data-v="timed">Theo nhịp</button></div></div>
-  <div class="f"><span class="sub">Tay luyện</span><div class="seg" id="hand"><button data-v="R" class="on">Phải</button><button data-v="L">Trái</button><button data-v="B">Cả hai</button></div></div>
-  <div class="f"><span class="sub">Tốc độ (nhịp/phút)</span><div class="tempo"><button type="button" class="tmb" id="bpmDn" aria-label="Chậm hơn">−</button><input id="bpm" type="range" min="20" max="220" value="90" aria-label="Tốc độ"><b id="bpmv">90</b><button type="button" class="tmb" id="bpmUp" aria-label="Nhanh hơn">+</button></div></div>
-</div>
-<div class="bar" style="margin-top:8px">
-  <button id="pmOff">✕ Thoát</button><button class="pmbtn" id="pmOn">🎹 Chế độ ngang</button>
-  <button class="pri" id="start">▶ Bắt đầu</button><button id="stop">■ Dừng</button><button id="reset">↺ Làm lại</button>
-  <label class="chk"><input type="checkbox" id="metro"> Máy đếm nhịp</label>
-  <label class="chk"><input type="checkbox" id="fing" checked> Số ngón tay</label>
-  <label class="f pmonly">Độ rộng phím<select id="kbw"><option value="fit" selected>Hiện hết phím</option><option value="mid">Phím vừa</option><option value="big">Phím to</option></select></label>
-  <label class="f pmonly">Cỡ phím<select id="kbs"><option value="0">Phím tự động</option><option value="0.3">Phím thấp</option><option value="0.38">Phím vừa</option><option value="0.46">Phím cao</option><option value="0.54">Phím rất cao</option></select></label>
-  <label class="f">Cỡ nốt<select id="zoom"><option value="0.85">Nhỏ</option><option value="1" selected>Vừa</option><option value="1.25">Lớn</option><option value="1.5">Rất lớn</option></select></label>
-  <label class="f np">Chữ trên phím<select id="names"><option value="c">Chỉ C (C4…)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></label>
-  <button id="midi">🎹 Kết nối đàn MIDI</button>
-  <label class="chk"><input type="checkbox" id="midisnd"> Phát tiếng khi đánh MIDI</label>
-  <span class="sub" id="midist">Chưa kết nối MIDI</span>
-</div></div>
-
-<div class="stand"><div class="rot">📱 Bấm <b>🎹 Chế độ ngang</b> để khuông nhạc và bàn phím to hết màn hình – không cần xoay máy.</div>
-  <div class="sheet" id="sheet"><span class="ttl" id="stitle"></span><div id="svgbox"><p class="wait">Đang tải bộ vẽ nốt nhạc…</p></div></div>
-  <div class="status">
-    <span class="msg" id="msg">Chọn bài và bấm Bắt đầu</span>
-    <span>Nốt tiếp: <b id="next">–</b></span>
-    <span>Đúng <b id="cOk">0</b></span><span>Sai <b id="cBad">0</b></span><span>Lỡ <b id="cMiss">0</b></span>
-    <div class="prog" aria-label="Tiến độ"><i id="prog"></i></div><b id="pct">0%</b>
+<section class="card" id="ctl">
+ <div class="controls">
+  <div class="field song-field"><label>Bài nhạc</label><div class="group"><select class="select-song" id="song"></select><button class="small np" id="openLib2" title="Mở thư viện" aria-label="Mở thư viện">☷</button></div></div>
+  <div class="field"><label>Chế độ</label><div class="seg" id="mode"><button data-v="listen">Nghe mẫu</button><button data-v="wait" class="on">Chờ đánh đúng</button><button data-v="timed">Theo nhịp</button></div></div>
+  <div class="field"><label>Tay luyện</label><div class="seg" id="hand"><button data-v="R" class="on">Phải</button><button data-v="L">Trái</button><button data-v="B">Cả hai</button></div></div>
+  <div class="field tempo-field"><label>Tốc độ (nhịp/phút)</label><div class="tempo"><button type="button" class="small" id="bpmDn" aria-label="Chậm hơn">−</button><input id="bpm" type="range" min="20" max="220" value="90" aria-label="Tốc độ"><b id="bpmv">90</b><button type="button" class="small" id="bpmUp" aria-label="Nhanh hơn">+</button></div></div>
+ </div>
+ <div class="transport t1">
+  <button class="btn dark" id="pmOn">▥ Chế độ ngang</button><button class="btn" id="pmOff">✕ Thoát</button>
+  <button class="icon play" id="start" title="Bắt đầu / tạm dừng" aria-label="Bắt đầu">▶</button>
+  <button class="icon" id="stop" title="Dừng" aria-label="Dừng"><svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="1"/></svg></button>
+  <button class="icon" id="reset" title="Làm lại" aria-label="Làm lại">↶</button>
+  <label class="check"><input type="checkbox" id="metro"> Máy đếm nhịp</label>
+  <label class="check"><input type="checkbox" id="fing" checked> Số ngón tay</label>
+  <div class="field tfield"><label>Cỡ nốt</label><select id="zoom"><option value="0.85">Nhỏ</option><option value="1" selected>Vừa</option><option value="1.25">Lớn</option><option value="1.5">Rất lớn</option></select></div>
+  <div class="field tfield np"><label>Chữ trên phím</label><select id="names"><option value="c">Chỉ C (C4...)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></div>
+  <div class="field tfield pmonly"><label>Phím</label><select id="kbw"><option value="fit" selected>Hiện hết phím</option><option value="mid">Phím vừa</option><option value="big">Phím to</option></select></div>
+  <div class="field tfield pmonly"><label>Cỡ phím</label><select id="kbs"><option value="0">Phím tự động</option><option value="0.3">Phím thấp</option><option value="0.38">Phím vừa</option><option value="0.46">Phím cao</option><option value="0.54">Phím rất cao</option></select></div>
+ </div>
+ <div class="transport">
+  <div class="measurebar">
+   <label class="check"><input type="checkbox" id="loopc"> Vòng lặp</label>
+   <span class="sep"></span>
+   <label class="check icon-toggle" title="Bật/tắt luyện từng ô" aria-label="Luyện theo ô"><input type="checkbox" id="sec"><span aria-hidden="true">▦</span></label>
+   <span style="color:var(--muted)">Từ ô</span><select id="mA" aria-label="Từ ô"></select>
+   <span style="color:var(--muted)">đến</span><select id="mB" aria-label="Đến ô"></select>
+   <button class="small" id="mPrv" aria-label="Ô trước">←</button><button class="small" id="mNxt">Ô tiếp theo →</button>
+   <label class="check"><input type="checkbox" id="autoN"> Tự chuyển ô</label>
   </div>
-  <div class="sndtip" id="sndtip">Không nghe tiếng? Trên iPhone, gạt nút im lặng ở cạnh máy sang chế độ có tiếng và tăng âm lượng, rồi chạm vào trang một lần.</div>
-</div>
-<div class="kbwrap" id="kbwrap"><div class="felt"></div><div class="kb" id="kb"></div></div>
+  <span class="status" id="secst">Cả bài</span>
+ </div>
+ <div class="transport">
+  <label class="check icon-toggle" title="Hiện/ẩn tên nốt khóa Sol" aria-label="Hiện tên nốt khóa Sol"><input type="checkbox" id="nmT"><span aria-hidden="true">𝄞</span></label>
+  <label class="check icon-toggle" title="Hiện/ẩn tên nốt khóa Fa" aria-label="Hiện tên nốt khóa Fa"><input type="checkbox" id="nmB"><span aria-hidden="true">𝄢</span></label>
+  <label class="check"><input type="checkbox" id="fing2" checked> Số ngón tay</label>
+  <button class="small" id="plain" title="Ẩn tất cả tên nốt" aria-label="Ẩn tên nốt">◌</button>
+ </div>
+</section>
+<section class="card stand">
+ <div class="rot">📱 Bấm <b>▥ Chế độ ngang</b> để khuông nhạc và bàn phím to hết màn hình – không cần xoay máy.</div>
+ <div class="score-head"><div><div class="score-title" id="stitle"></div><div class="score-sub" id="ssub"></div></div><div class="score-tools"><span style="font-size:10px;color:var(--muted)">Khóa Sol / Fa</span><span class="small" id="srange">–</span></div></div>
+ <div class="sheet" id="sheet"><div id="svgbox"><p class="wait">Đang tải bộ vẽ nốt nhạc…</p></div></div>
+</section>
+<section class="kbcard">
+ <div class="practice"><span class="msg" id="msg">Chọn bài và bấm Bắt đầu</span><span class="muted">Nốt tiếp: <b id="next">–</b></span><span class="muted">Đúng <b id="cOk">0</b></span><span class="muted">Sai <b id="cBad">0</b></span><span class="muted">Lỡ <b id="cMiss">0</b></span><div class="prog" aria-label="Tiến độ"><i id="prog"></i></div><b id="pct">0%</b></div>
+ <div class="kbwrap" id="kbwrap"><div class="felt"></div><div class="kb" id="kb"></div></div>
+ <div class="sndtip" id="sndtip">Không nghe tiếng? Trên iPhone, gạt nút im lặng ở cạnh máy sang chế độ có tiếng và tăng âm lượng, rồi chạm vào trang một lần.</div>
+</section>
 </div>
 
-<div class="card"><h2>Thư viện bài của bạn</h2><div class="sub" id="libst">Đang mở thư viện…</div><div id="lib"></div>
- <div class="row" style="margin-top:12px"><button id="bk">⬇ Sao lưu thư viện</button><label class="file"><button type="button" tabindex="-1">⬆ Khôi phục từ tệp</button><input id="rs" type="file" accept=".json,application/json" aria-label="Khôi phục thư viện"></label></div></div>
-
-<div class="card" id="check">
+<section class="card" id="check">
   <h2>Kiểm tra &amp; sửa bản nhạc</h2>
-  <div class="sub">Bấm vào một ô nhịp trên khuông để xem, nghe và sửa riêng ô đó. Đặt cạnh ảnh gốc để so từng ô.</div>
+  <div class="sub">Bấm vào một ô nhịp trên khuông để chọn ô luyện; ô đó cũng hiện ở đây để xem, nghe và sửa. Đặt cạnh ảnh gốc để so từng ô.</div>
   <div class="chips" id="errs"></div>
   <div class="row"><button id="verify" disabled>🔍 AI soát lại với ảnh gốc</button><button id="savebtn">💾 Lưu vào thư viện</button><span class="sub" id="savest"></span></div>
   <div id="medit"></div>
@@ -232,37 +245,62 @@ body.pm.kfit .w{font-size:10px;padding-bottom:4px}
     <textarea id="eAll" spellcheck="false" style="margin-top:8px"></textarea>
     <div class="row" style="margin-top:8px"><button id="eApply">↻ Áp dụng</button></div>
   </details>
-</div>
+</section>
 
-<div class="card scan" id="scancard">
+<section class="card scan" id="scancard">
   <label class="drop" id="drop"><span id="droptxt">Bấm hoặc kéo ảnh sheet nhạc vào đây<br>(chụp thẳng, rõ, đủ sáng – tối đa 4 trang)</span><input id="img" type="file" accept="image/*" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer" aria-label="Chọn ảnh bản nhạc"></label>
   <div>
     <h2>Quét bản nhạc bằng AI</h2>
-    <p class="sub" style="margin:0">AI đọc từng ô nhịp của khuông trên (tay phải) và khuông dưới (tay trái), giữ số ngón tay in trên sheet, rồi tự soát lại hai lượt với ảnh gốc. Máy kiểm tra thêm tổng phách từng ô; ô nào lệch hiện đỏ để bạn sửa. Bài quét xong tự lưu vào thư viện.</p>
+    <p class="sub" style="margin:0">AI đọc từng ô nhịp của khuông trên (tay phải) và khuông dưới (tay trái), giữ số ngón tay in trên sheet, rồi tự soát lại hai lượt với ảnh gốc. Ô nào lệch phách hiện đỏ để bạn sửa. Bài quét xong tự lưu vào thư viện. Khoá API nhập ở ⚙ Cài đặt.</p>
     <div class="row" style="margin-top:10px"><button class="pri" id="scan" disabled>✨ Quét bằng AI</button><span id="scanst">Chưa chọn ảnh</span></div>
     <ul class="log" id="scanlog"></ul>
   </div>
+</section>
+
+<div class="grid2" id="progsec">
+  <section class="card"><h2>Kết quả lượt luyện</h2><div id="result" class="empty">Chưa có kết quả. Luyện ở chế độ “Chờ đánh đúng” hoặc “Theo nhịp” để được chấm điểm.</div></section>
+  <section class="card"><h2>Lịch sử luyện tập</h2><div id="hist" class="empty">Chưa có lượt nào.</div></section>
+</div>
+</main>
+<aside class="side">
+ <section class="card"><div class="side-title">Tiến bộ hôm nay</div><div class="stat"><span>Thời gian luyện</span><strong id="stMin">00 phút</strong></div><div class="stat"><span>Ô đã hoàn thành</span><strong id="stDone">0 / 0</strong></div><div class="stat"><span>Độ chính xác</span><strong id="stAcc">—</strong></div><div class="progress"><i id="stBar"></i></div></section>
+ <section class="card"><div class="side-title">Mục tiêu hôm nay</div><div class="stat"><span>Luyện 10 phút</span><strong id="gMin">Tiếp tục nhé</strong></div><div class="stat"><span>Hoàn thành 1 ô</span><strong id="gDone">Chưa xong</strong></div></section>
+ <section class="card"><div class="quote">“Chỉ cần bạn tốt hơn hôm qua 1%.”<small>Mỗi ô nhạc tốt hơn một chút cũng là tiến bộ.</small></div></section>
+</aside>
+</div>
 </div>
 
-<details class="card" id="aicard"><summary>Cài đặt AI quét ảnh</summary>
- <p class="sub" style="margin-top:0">Quét ảnh dùng khoá API Claude của bạn (tạo tại console.anthropic.com → API Keys, tính phí theo lượt dùng). Khoá chỉ lưu trong trình duyệt của máy này, không gửi đi đâu ngoài máy chủ của Anthropic.</p>
- <div class="row"><label class="f" style="flex:1 1 260px">Khoá API<input type="password" id="aiKey" autocomplete="off" placeholder="sk-ant-..." style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px"></label>
- <label class="f">Mô hình<select id="aiModel"><option value="claude-opus-5-5">Opus 5.5 – đọc chính xác nhất</option><option value="claude-sonnet-5-5">Sonnet 5.5 – nhanh, rẻ hơn</option></select></label>
- <button class="pri" id="aiSave">Lưu khoá</button><button id="aiDel">Xoá khoá</button></div>
- <div class="sub" id="aist" style="margin-top:6px"></div></details>
+<dialog id="libDlg">
+ <div class="modal-head"><div><h2>Thư viện bài hát</h2><div class="sub" id="libst">Đang mở thư viện…</div></div><button class="icon" id="closeLib" aria-label="Đóng">×</button></div>
+ <div class="modal-body" id="lib"></div>
+ <div class="modal-foot"><button class="btn" id="saveCur">＋ Lưu bài đang mở</button><button class="btn" id="bk">↓ Sao lưu thư viện</button><label class="btn file">↑ Khôi phục từ tệp<input id="rs" type="file" accept=".json,application/json" aria-label="Khôi phục thư viện"></label><button class="btn" id="goscan">📷 Quét ảnh sheet</button><label class="btn file">📄 Mở MusicXML<input id="file" type="file" accept=".xml,.musicxml,.mxl" aria-label="Mở tệp MusicXML"></label></div>
+</dialog>
 
-<div class="grid">
-  <div class="card"><h2>Kết quả lượt luyện</h2><div id="result" class="empty">Chưa có kết quả. Luyện ở chế độ “Chờ đánh đúng” hoặc “Theo nhịp” để được chấm điểm.</div></div>
-  <div class="card"><h2>Lịch sử luyện tập</h2><div id="hist" class="empty">Chưa có lượt nào.</div></div>
-</div>
-<details class="card help">
-  <summary>Cách luyện</summary>
+<dialog id="setDlg">
+ <div class="modal-head"><h2>Cài đặt</h2><button class="icon" id="closeSet" aria-label="Đóng">×</button></div>
+ <div class="modal-body">
+  <div class="setgroup" id="midiGroup"><h3>Đàn MIDI</h3><div class="row"><button class="btn" id="midi">🎹 Kết nối đàn MIDI</button><label class="check"><input type="checkbox" id="midisnd"> Phát tiếng khi đánh MIDI</label></div><div class="sub" id="midist" style="margin-top:4px">Chưa kết nối MIDI</div></div>
+  <div class="setgroup"><h3>AI quét ảnh sheet</h3>
+   <p class="sub" style="margin-top:0">Quét ảnh dùng khoá API Claude của bạn (tạo tại console.anthropic.com → API Keys, tính phí theo lượt dùng). Khoá chỉ lưu trong trình duyệt của máy này.</p>
+   <div class="row"><label class="f" style="flex:1 1 220px">Khoá API<input type="password" id="aiKey" autocomplete="off" placeholder="sk-ant-..."></label>
+   <label class="f">Mô hình<select id="aiModel"><option value="claude-opus-5-5">Opus 5.5 – đọc chính xác nhất</option><option value="claude-sonnet-5-5">Sonnet 5.5 – nhanh, rẻ hơn</option></select></label></div>
+   <div class="row" style="margin-top:8px"><button class="btn dark" id="aiSave">Lưu khoá</button><button class="btn" id="aiDel">Xoá khoá</button></div>
+   <div class="sub" id="aist" style="margin-top:6px"></div></div>
+ </div>
+</dialog>
+
+<dialog id="helpDlg">
+ <div class="modal-head"><h2>Hướng dẫn · Kiến thức &amp; Mẹo</h2><button class="icon" id="closeHelp" aria-label="Đóng">×</button></div>
+ <div class="modal-body help">
   <p><b>Số ngón tay</b>: 1 cái, 2 trỏ, 3 giữa, 4 áp út, 5 út – trên nốt cho tay phải, dưới nốt cho tay trái, và hiện trên phím cần đánh. Số đen là số in trên sheet, số xám là máy gợi ý.</p>
-  <p><b>Nghe mẫu</b>: máy đánh cả bài. <b>Chờ đánh đúng</b>: dừng ở từng nốt, nốt và phím cần đánh sáng lên (xanh = tay phải, cam = tay trái). <b>Theo nhịp</b>: chạy theo tốc độ, đếm vào 1 ô nhịp. Luyện một tay thì máy đánh tay kia.</p>
+  <p><b>Nghe mẫu</b>: máy đánh cả bài. <b>Chờ đánh đúng</b>: dừng ở từng nốt, nốt và phím cần đánh sáng lên (đỏ = tay phải, xám xanh = tay trái). <b>Theo nhịp</b>: chạy theo tốc độ, đếm vào 1 ô nhịp. Luyện một tay thì máy đánh tay kia.</p>
+  <p><b>Luyện từng ô</b>: bấm vào một ô trên khuông (hoặc bật ▦ và chọn Từ ô – đến ô). Bật <b>Vòng lặp</b> để lặp đoạn đó liên tục, hoặc <b>Tự chuyển ô</b> để xong đoạn này tự sang đoạn kế. Nút 𝄞 / 𝄢 hiện tên nốt Đô Rê Mi trên khuông Sol / Fa.</p>
+  <p><b>Chế độ ngang</b>: khuông nhạc và bàn phím chiếm cả màn hình; điện thoại đang cầm dọc thì app tự quay ngang.</p>
   <p>Bàn phím máy tính: <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> = Đô → Đô cao, <kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd> phím đen, <kbd>Z</kbd>/<kbd>X</kbd> đổi quãng tám (đang ở <b id="octv">4</b>), <kbd>Space</kbd> bắt đầu/dừng.</p>
-  <p>Muốn chính xác tuyệt đối: xuất tệp MusicXML từ MuseScore (hoặc tải trên musescore.com) rồi bấm “Mở MusicXML” – tệp đọc đúng từng nốt và số ngón.</p>
-</details>
-</div>
+  <p>Muốn chính xác tuyệt đối: xuất tệp MusicXML từ MuseScore (hoặc tải trên musescore.com) rồi mở trong Thư viện → “Mở MusicXML”.</p>
+ </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -515,6 +553,7 @@ function mkNotes(ev,clef,h,mi,reg){
     const id='sn'+(reg.k++);sn.setAttribute('id',id);reg.sns[id]=sn;
     e.g.forEach((x,i)=>{const n=x.n;n.els.push(id);const isAtt=x.att&&pi===0,prev=reg.last.get(n.id);if(!isAtt&&prev)reg.ties.push([prev.sn,prev.i,sn,i]);reg.last.set(n.id,{sn,i})});
     if(pi===0&&showF()){const list=h==='R'?e.g:[...e.g].reverse();for(const x of list){if(!x.att||!x.n.f)continue;const a=new VF.Annotation(String(x.n.f)).setFont('Arial',13,'bold').setVerticalJustification(h==='R'?VF.Annotation.VerticalJustify.TOP:VF.Annotation.VerticalJustify.BOTTOM);if(x.n.auto)a.setStyle({fillStyle:'#a39888'});sn.addModifier(a,0)}}
+    if(pi===0&&nameOn(h)){const list=h==='R'?[...e.g].reverse():e.g;for(const x of list){if(!x.att)continue;const a=new VF.Annotation(solf(x.n)).setFont('Arial',10,'normal').setVerticalJustification(h==='R'?VF.Annotation.VerticalJustify.BOTTOM:VF.Annotation.VerticalJustify.TOP);a.setStyle({fillStyle:'#555555'});sn.addModifier(a,0)}}
    }
    if(p.dots){if(VF.Dot.buildAndAttach)VF.Dot.buildAndAttach([sn],{all:true});else sn.addDotToAll?.()}
    reg.marks.push([S.mstart[mi]+t,sn]);
@@ -579,6 +618,7 @@ function drawSheet(){
  const hl=document.createElementNS(NS,'rect');Object.entries({id:'hl',x:-50,y:Y1+18,width:28,height:Y2-Y1+86,rx:4,fill:'#d6e8ff'}).forEach(([k,v])=>hl.setAttribute(k,v));bg.appendChild(hl);
  svg.insertBefore(bg,svg.firstChild);svg.appendChild(fg);
  if(broke.length)S.errs.push(...broke.map(m=>({m,h:'',txt:'không vẽ được ô này – kiểm tra lại'})));
+ drawRange();
 }
 function xAt(u){const p=S.tmap;if(!p.length)return 0;if(u<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(u<=p[i][0]){const[a,ax]=p[i-1],[b,bx]=p[i];return ax+(bx-ax)*(u-a)/Math.max(EPS,b-a)}return p.at(-1)[1]}
 function setCursor(u){
@@ -636,10 +676,10 @@ function counters(){$('cOk').textContent=cnt.ok;$('cBad').textContent=cnt.bad;$(
 
 /* ---------- Engine ---------- */
 function resetMarks(){for(const n of S.notes){rmC(n,'ok','miss','curR','curL','dim');if(mode!=='listen'&&!isTarget(n))addC(n,'dim');delete n.state;delete n.done;delete n.sch;delete n.lit}}
-function stop(silent){if(run){cancelAnimationFrame(run.raf);run=null}for(const m in held)release(+m);hints([]);$('start').textContent='▶ Bắt đầu';if(!silent)say('Đã dừng')}
+function stop(silent){if(!silent)clearTimeout(autoT);if(run&&stt){stt.ms+=Math.min(Date.now()-run.began,36e5);if(run.mode!=='listen'){stt.ok+=cnt.ok;stt.bad+=cnt.bad;stt.miss+=cnt.miss}saveStats();drawStats()}if(run){cancelAnimationFrame(run.raf);run=null}for(const m in held)release(+m);hints([]);$('start').textContent='▶';$('start').setAttribute('aria-label','Bắt đầu');if(!silent)say('Đã dừng')}
 function start(from=0,to=null){
  stop(true);audio();cnt={ok:0,bad:0,miss:0,err:[]};counters();resetMarks();setCursor(from);
- run={mode,hand,bpm:+$('bpm').value,began:Date.now(),from,to:to??S.total};$('start').textContent='▶ Bắt đầu lại';
+ run={mode,hand,bpm:+$('bpm').value,began:Date.now(),from,to:to??S.total};$('start').textContent='Ⅱ';$('start').setAttribute('aria-label','Tạm dừng');
  const inR=n=>n.start>=run.from-EPS&&n.start<run.to-EPS;
  if(mode==='wait'){
   const t=S.notes.filter(n=>isTarget(n)&&inR(n)),gs=[];for(const n of t){const g=gs[gs.length-1];if(g&&Math.abs(g[0].start-n.start)<EPS)g.push(n);else gs.push([n])}
@@ -670,7 +710,7 @@ function loop(){
   hints(run.targets.filter(n=>!n.state&&n.start>=pos-.3&&n.start<=pos+Math.max(1,S.click)));
  }else{hints(cur);for(const n of S.notes){const on=cur.includes(n);if(on!==!!n.lit){n.lit=on;on?addC(n,'cur'+n.hand):rmC(n,'curR','curL')}}}
  setCursor(Math.max(run.from,pos));
- if(pos>run.to+.3){if(run.mode==='listen'){S.notes.forEach(n=>{n.lit=0;rmC(n,'curR','curL')});stop(true);say('Xong phần nghe mẫu – thử luyện nhé!','ok')}else finishRun();return}
+ if(pos>run.to+.3){if(run.mode==='listen'){const r=run;S.notes.forEach(n=>{n.lit=0;rmC(n,'curR','curL')});stop(true);say('Xong phần nghe mẫu – thử luyện nhé!','ok');afterRun(r,null)}else finishRun();return}
  run.raf=requestAnimationFrame(loop);
 }
 function finishRun(){
@@ -688,6 +728,7 @@ function finishRun(){
  try{localStorage.setItem('pm_hist',JSON.stringify(hist))}catch(e){}
  drawHist();stop(true);say(score>=70?'Hoàn thành! '+score+' điểm':'Xong lượt – '+score+' điểm',score>=70?'ok':'bad');
  if(cur&&!cur.preset&&r.from===0){cur.best=Math.max(+cur.best||0,score);cur.last=Date.now();persist(cur,true)}
+ afterRun(r,score);
 }
 let hist=[];try{hist=JSON.parse(localStorage.getItem('pm_hist')||'[]')}catch(e){hist=[]}
 function drawHist(){
@@ -702,7 +743,7 @@ function openRec(rec,keepBpm){
  stop(true);cur=rec;selM=-1;
  try{S=build(rec)}catch(err){say('Lỗi: '+err.message,'bad');return}
  if(!keepBpm){$('bpm').value=S.bpm;$('bpmv').textContent=S.bpm}
- render();drawKeys();cnt={ok:0,bad:0,miss:0,err:[]};counters();fillEdit();drawOrig();fillSongSel();
+ render();drawKeys();cnt={ok:0,bad:0,miss:0,err:[]};counters();fillEdit();drawOrig();fillSongSel();fillRange(true);setSub();drawStats();
  $('verify').disabled=!(sample&&(imgs.length||rec.pics?.length));
  $('savebtn').hidden=!rec.preset&&!!rec.id&&!rec.dirty;
  say('Bấm Bắt đầu để luyện “'+S.title+'”');
@@ -714,9 +755,9 @@ function drawErrs(){
  const ks=Object.keys(by).map(Number).sort((a,b)=>a-b);
  $('errs').innerHTML=(ks.length?ks.map(m=>`<button class="chip bad" data-m="${m}">Ô ${mNum(m)}: ${esc(by[m].join('; '))}</button>`).join(''):`<span class="chip ok">✓ ${S.mstart.length} ô nhịp, tổng phách từng ô đều khớp</span>`)+(cur?.checked?`<span class="chip ok">${esc(cur.checked)}</span>`:'');
 }
-$('errs').onclick=e=>{const b=e.target.closest('[data-m]');if(b)pickM(+b.dataset.m)};
+$('errs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pickM(+b.dataset.m);$('medit').scrollIntoView({behavior:'smooth',block:'nearest'})}};
 $('svgbox').addEventListener('click',e=>{const r=e.target.closest('.mhit');if(r&&!run)pickM(+r.dataset.m)});
-function pickM(i){selM=i;document.querySelectorAll('#svgbox .mhit').forEach(r=>r.classList.toggle('msel',+r.dataset.m===i));drawMEdit();const m=S.mx[i];if(m){const z=Z();$('sheet').scrollLeft=m.x*z-40}$('medit').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function pickM(i){selM=i;document.querySelectorAll('#svgbox .mhit').forEach(r=>r.classList.toggle('msel',+r.dataset.m===i));drawMEdit();if(i>=0&&S&&i<S.mstart.length){$('sec').checked=true;setRange(i,i);say('Đã chọn ô '+mNum(i)+' · bấm ▶ để luyện')}}
 function drawMEdit(){
  const box=$('medit');if(selM<0||!cur||selM>=cur.measures.length){box.innerHTML='';return}
  const m=cur.measures[selM],len=S.mlen[selM]??S.full;
@@ -737,7 +778,7 @@ function edited(){
  const keep=selM;cur.checked='';
  if(cur.preset){cur={...cur,id:null,preset:0,title:cur.title+' (đã sửa)'};}
  try{S=build(cur)}catch(err){say('Lỗi: '+err.message,'bad');return}
- selM=keep;render();drawKeys();fillEdit();persist(cur);say('Đã cập nhật bản nhạc','ok');
+ selM=keep;render();drawKeys();fillEdit();fillRange(false);setSub();drawStats();persist(cur);say('Đã cập nhật bản nhạc','ok');
 }
 function fillEdit(){
  $('eTitle').value=cur.title||'';$('eBeats').value=S.beats;$('eBt').value=String(S.bt);$('eKey').value=String(S.fifths);$('ePick').value=S.pickup||0;
@@ -778,6 +819,7 @@ function persist(rec,quiet){
  },quiet?0:600);
 }
 function renderLib(){
+ $('libc').textContent=lib.length;
  if(!lib.length){$('lib').innerHTML='<p class="empty">Chưa có bài nào. Quét ảnh sheet hoặc mở tệp MusicXML – bài sẽ tự vào đây.</p>';return}
  const list=[...lib].sort((a,b)=>(b.last||b.updated||0)-(a.last||a.updated||0));
  $('lib').innerHTML=list.map(r=>{const d=new Date(r.last||r.updated||0);return `<div class="li${cur&&cur.id===r.id?' on':''}" data-id="${esc(r.id)}"><div><b>${esc(r.title||'Bài nhạc')}</b><div class="sub">${(r.measures||[]).length} ô nhịp · ${r.last?'luyện':'lưu'} ${d.getDate()}/${d.getMonth()+1}${r.best?' · cao nhất '+(+r.best)+' điểm':''}${r.pics?.length?' · có ảnh gốc':''}</div></div>
@@ -785,7 +827,7 @@ function renderLib(){
 }
 $('lib').onclick=async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('.li'),id=row.dataset.id,r=lib.find(x=>x.id===id);if(!r)return;
- if(b.dataset.a==='open'){openRec(r);$('sheet').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(b.dataset.a==='open'){closeD('libDlg');openRec(r);toast('Đã mở “'+(r.title||'Bài nhạc')+'”');$('sheet').scrollIntoView({behavior:'smooth',block:'center'})}
  else if(b.dataset.a==='ren'){const t=row.querySelector('b');const inp=document.createElement('input');inp.type='text';inp.value=r.title||'';t.replaceWith(inp);inp.focus();const done=()=>{const v=inp.value.trim();if(v&&v!==r.title){r.title=v;if(cur&&cur.id===r.id){S.title=v;$('stitle').textContent=v;$('eTitle').value=v}persist(r,true)}else renderLib()};inp.onkeydown=k=>{if(k.key==='Enter')done();if(k.key==='Escape')renderLib()};inp.onblur=done}
  else if(b.dataset.a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Bấm lần nữa để xoá';setTimeout(()=>{b.dataset.sure='';b.textContent='Xoá'},4000);return}
   lib=lib.filter(x=>x.id!==id);renderLib();fillSongSel();
@@ -939,7 +981,7 @@ $('kbw').onchange=()=>{if(S){drawKeys();hints([])}};
 $('kbs').onchange=()=>{pmLayout();if(S){lastZ=Z();render()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PM())pmOff()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PM())setTimeout(pmLayout,50)});
-$('start').onclick=()=>start();$('stop').onclick=()=>stop();
+$('start').onclick=()=>{if(run)stop();else startRange()};$('stop').onclick=()=>stop();
 $('reset').onclick=()=>{stop(true);resetMarks();setCursor(0);cnt={ok:0,bad:0,miss:0,err:[]};counters();say('Đã làm lại từ đầu')};
 $('names').onchange=e=>{names=e.target.value;for(const m in keys)if(keys[m].classList.contains('w'))keys[m].textContent=nameOf(+m)};
 $('fing').onchange=()=>{stop(true);render()};$('zoom').onchange=()=>{stop(true);render()};
@@ -951,7 +993,7 @@ $('kb').addEventListener('pointerup',up);$('kb').addEventListener('pointercancel
 const KM={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16};
 addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea')||e.metaKey||e.ctrlKey)return;const c=e.key.toLowerCase();
  if(c==='z'){oct=Math.max(1,oct-1);$('octv').textContent=oct;return}if(c==='x'){oct=Math.min(7,oct+1);$('octv').textContent=oct;return}
- if(c===' '&&!e.repeat){e.preventDefault();run?stop():start();return}
+ if(c===' '&&!e.repeat){e.preventDefault();run?stop():startRange();return}
  if(c in KM&&!e.repeat){e.preventDefault();press((oct+1)*12+KM[c],'kbd')}});
 addEventListener('keyup',e=>{const c=e.key.toLowerCase();if(c in KM)release((oct+1)*12+KM[c])});
 $('midi').onclick=async()=>{
@@ -961,6 +1003,72 @@ $('midi').onclick=async()=>{
   bind();acc.onstatechange=bind;
  }catch(err){$('midist').textContent='Không mở được MIDI ở đây. Hãy mở trang ở tab riêng trong Chrome và cho phép quyền MIDI.'}
 };
+
+/* ---------- Mei Hanzi: luyện từng ô, tên nốt, thống kê, hộp thoại ---------- */
+let autoT=null,stt=null;
+function nameOn(h){return $(h==='R'?'nmT':'nmB').checked}
+function solf(n){return {C:'Đô',D:'Rê',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'}[n.step]+ACC[n.alter+2]}
+function secOn(){return $('sec').checked&&!!S&&S.mstart.length>0}
+function rangeAB(){const n=S.mstart.length;const a=Math.max(0,Math.min(n-1,+$('mA').value||0)),b=Math.max(a,Math.min(n-1,+$('mB').value||0));return[a,b]}
+function practiceRange(){if(!secOn())return[0,S.total];const[a,b]=rangeAB();return[S.mstart[a],S.mstart[b]+S.mlen[b]]}
+function setRange(a,b){const n=S.mstart.length;a=Math.max(0,Math.min(n-1,a));b=Math.max(a,Math.min(n-1,b));$('mA').value=a;$('mB').value=b;drawRange()}
+function fillRange(reset){const[a0,b0]=reset?[0,0]:rangeAB();const o=S.mstart.map((_,i)=>`<option value="${i}">Ô ${mNum(i)}</option>`).join('');$('mA').innerHTML=o;$('mB').innerHTML=o;setRange(a0,b0)}
+function drawRange(){
+ if(!S)return;const on=secOn(),[a,b]=rangeAB();
+ $('secst').textContent=on?(a===b?'Đang luyện ô '+mNum(a):'Đang luyện ô '+mNum(a)+'–'+mNum(b)):'Cả bài · '+S.mstart.length+' ô nhịp';
+ const svg=document.querySelector('#svgbox svg');if(!svg||!S.mx||!S.mx[b])return;
+ let r=document.getElementById('rng');
+ if(!r){r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.id='rng';r.setAttribute('fill','#ead8bd');r.setAttribute('opacity','.48');r.setAttribute('rx','4');const g=svg.firstChild;g&&g.nodeName==='g'?g.insertBefore(r,g.firstChild):svg.insertBefore(r,svg.firstChild)}
+ if(!on){r.setAttribute('width',0);return}
+ const A=S.mx[a],B=S.mx[b];r.setAttribute('x',A.x);r.setAttribute('y',Y1-14);r.setAttribute('width',B.x+B.w-A.x);r.setAttribute('height',Y2-Y1+140);
+}
+function startRange(){if(!S)return;const[f,t]=practiceRange();start(f,t)}
+function afterRun(r,score){
+ const n=S.mstart.length,ms=[];for(let i=0;i<n;i++){const st=S.mstart[i];if(st>=r.from-EPS&&st<r.to-EPS)ms.push(i)}
+ if(score==null||score>=70){const k=cur?.id||S.title,d=(stt.done[k]=stt.done[k]||[]);for(const i of ms)if(!d.includes(i))d.push(i);saveStats()}
+ drawStats();clearTimeout(autoT);
+ if($('loopc').checked){say('Lặp lại đoạn này…','ok');autoT=setTimeout(()=>{if(!run&&S)start(r.from,r.to)},1300);return}
+ if($('autoN').checked&&secOn()){const[a,b]=rangeAB(),w=b-a+1;if(b<n-1){setRange(a+w,Math.min(n-1,b+w));toast('Chuyển sang ô '+mNum(a+w));autoT=setTimeout(()=>{if(!run&&S)startRange()},1300)}else toast('Đã đến ô cuối bài')}
+}
+const today=()=>new Date().toLocaleDateString('sv');
+function loadStats(){try{stt=JSON.parse(localStorage.getItem('mh_today')||'null')}catch(e){stt=null}if(!stt||stt.d!==today())stt={d:today(),ms:0,ok:0,bad:0,miss:0,done:{}}}
+function saveStats(){try{localStorage.setItem('mh_today',JSON.stringify(stt))}catch(e){}}
+function drawStats(){
+ if(!stt||stt.d!==today())loadStats();
+ const min=Math.floor(stt.ms/60000);$('stMin').textContent=String(min).padStart(2,'0')+' phút';
+ const n=S?S.mstart.length:0,d=S?(stt.done[cur?.id||S.title]||[]).filter(i=>i<n).length:0;
+ $('stDone').textContent=d+' / '+n;$('stBar').style.width=(n?d/n*100:0)+'%';
+ const t=stt.ok+stt.bad+stt.miss;$('stAcc').textContent=t?Math.round(stt.ok/t*100)+'%':'—';
+ $('gMin').textContent=min>=10?'Đã đạt ✓':'Còn '+(10-min)+' phút';
+ $('gDone').textContent=Object.values(stt.done).some(a=>a.length)?'Đã hoàn thành ✓':'Chưa xong';
+}
+function setSub(){
+ const k=S.fifths===0?'Đô trưởng':KEYVN[S.fifths]||'';$('ssub').textContent=k+' · Nhịp '+S.beats+'/'+S.bt+' · '+S.mstart.length+' ô nhịp';
+ if(S.notes.length){const lo=Math.min(...S.notes.map(n=>n.midi)),hi=Math.max(...S.notes.map(n=>n.midi)),nm=m=>NM[m%12]+(Math.floor(m/12)-1);$('srange').textContent=nm(lo)+' – '+nm(hi)}else $('srange').textContent='–';
+}
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1900)}
+function openD(id){const d=$(id);try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function closeD(id){const d=$(id);if(!d.open)return;try{d.close()}catch(e){d.removeAttribute('open')}}
+for(const id of['libDlg','setDlg','helpDlg'])$(id).addEventListener('click',e=>{if(e.target===$(id))closeD(id)});
+$('openLib').onclick=$('openLib2').onclick=$('navLib').onclick=()=>{renderLib();openD('libDlg')};
+$('closeLib').onclick=()=>closeD('libDlg');$('openSet').onclick=()=>openD('setDlg');$('closeSet').onclick=()=>closeD('setDlg');
+$('openHelp').onclick=$('navHelp').onclick=()=>openD('helpDlg');$('closeHelp').onclick=()=>closeD('helpDlg');
+$('navProg').onclick=()=>$('progsec').scrollIntoView({behavior:'smooth',block:'start'});
+for(const id of['navLib','navProg','navHelp'])$(id).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(id).onclick()}};
+$('saveCur').onclick=()=>{if(!cur)return;$('savebtn').onclick();toast('Đã lưu “'+cur.title+'” vào thư viện')};
+{const g=$('goscan').onclick;$('goscan').onclick=()=>{closeD('libDlg');g()}}
+{const f=$('file').onchange;$('file').onchange=async e=>{closeD('libDlg');await f(e)}}
+{const f=$('fing').onchange;$('fing').onchange=()=>{$('fing2').checked=$('fing').checked;f()}}
+$('fing2').onchange=()=>{$('fing').checked=$('fing2').checked;$('fing').onchange()};
+$('nmT').onchange=$('nmB').onchange=()=>{stop(true);render()};
+$('plain').onclick=()=>{$('nmT').checked=false;$('nmB').checked=false;stop(true);render();toast('Đã ẩn tên nốt')};
+$('sec').onchange=()=>{stop(true);drawRange()};
+$('mA').onchange=()=>{stop(true);$('sec').checked=true;const[a]=[+$('mA').value];setRange(a,Math.max(a,+$('mB').value))};
+$('mB').onchange=()=>{stop(true);$('sec').checked=true;const b=+$('mB').value;setRange(Math.min(+$('mA').value,b),b)};
+const shiftR=d=>{if(!S)return;stop(true);$('sec').checked=true;const[a,b]=rangeAB(),w=b-a+1,n=S.mstart.length;const na=Math.max(0,Math.min(n-w,a+d*w));setRange(na,na+w-1)};
+$('mPrv').onclick=()=>shiftR(-1);$('mNxt').onclick=()=>shiftR(1);
+$('loopc').onchange=e=>{if(e.target.checked)$('autoN').checked=false};$('autoN').onchange=e=>{if(e.target.checked){$('loopc').checked=false;if(!$('sec').checked){$('sec').checked=true;drawRange()}}};
+loadStats();
 
 /* ---------- Khởi động ---------- */
 let lastZ=0,rT=null;

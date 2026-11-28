@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mei Hanzi">
+<meta name="apple-mobile-web-app-title" content="Mei Piano">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f5f3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Mei Hanzi · Phòng luyện đàn</title>
+<title>Mei Piano · Phòng luyện đàn</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -169,14 +169,50 @@ body.pm .w{font-size:11px;padding-bottom:4px}
 body.pm .w[data-f]::before{bottom:22px;width:var(--fd,22px);height:var(--fd,22px);line-height:var(--fd,22px);font-size:calc(var(--fd,22px)*.58)}
 body.pm .b[data-f]::before{width:var(--fb,18px);height:var(--fb,18px);line-height:var(--fb,18px);font-size:calc(var(--fb,18px)*.6)}
 body.pm.kfit .w{font-size:9px}
+/* Mei Piano: nút biểu tượng vector + bảng cài đặt */
+#play{position:relative}
+.vi{width:37px;height:35px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0;cursor:pointer;color:var(--muted);position:relative;flex:none}
+.vi input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.vi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.vi svg .fl{fill:currentColor}
+.vi.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vi.gear{margin-left:auto;color:var(--ink)}.vi.gear[aria-expanded=true]{background:var(--soft);border-color:var(--tan2)}
+.optpop{position:absolute;z-index:60;right:12px;width:min(310px,calc(100% - 24px));max-height:calc(var(--ph,100vh) - 70px);overflow-y:auto;background:var(--paper);border:1px solid var(--line);border-radius:11px;box-shadow:0 14px 40px rgba(0,0,0,.16);padding:8px 12px 12px}
+.optpop[hidden]{display:none!important}
+.ophead{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;font-size:13px}.ophead .vi{width:30px;height:30px;border:0;color:var(--ink)}
+.oprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--soft);color:var(--muted)}
+.oprow select{width:auto;max-width:150px}.opic{display:flex;gap:5px;align-items:center}
+.oprow.pmonly{display:none}body.pm .oprow.pmonly{display:flex}
+.opmore{width:100%;margin-top:10px}
+/* Sửa bài bằng nốt nhạc */
+.ned{margin-top:10px;padding:12px;border-radius:9px;background:#fafaf8;border:1px solid var(--line)}
+.ned .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ned .beat{font-size:11px;color:var(--muted)}.ned .beat b.ok{color:var(--ok)}.ned .beat b.bad{color:var(--bad)}
+.nstaff{background:#fff;border:1px solid var(--line);border-radius:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nstaff svg{display:block}
+.nstaff .nt{cursor:pointer}.nstaff .nt *{transition:fill .1s}
+.nstaff .nt.sel path,.nstaff .nt.sel rect,.nstaff .nt.sel text{fill:var(--R)!important;stroke:var(--R)!important}
+.nstaff .hzone{fill:transparent;cursor:pointer}.nstaff .hzone.on{fill:rgba(163,59,74,.05)}
+.ntools{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
+.ntools .grp{display:flex;gap:3px;padding-right:6px;margin-right:2px;border-right:1px solid var(--line)}.ntools .grp:last-child{border-right:0}
+.nb{min-width:38px;height:38px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 6px;cursor:pointer;color:var(--ink);font-size:17px;line-height:1}
+.nb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nb svg .fl{fill:currentColor;stroke:none}
+.nb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nb:disabled{opacity:.3}
+.nb.fg{border-radius:50%;width:34px;min-width:34px;height:34px;font:700 13px "Be Vietnam Pro",sans-serif}
+.chord{display:flex;gap:4px;align-items:center}
+.chord .nb{font-size:12px;font-weight:600;height:32px}
+#check .ned .seg button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;padding:7px 12px}#check .ned .seg button:last-child{border-right:0}#check .ned .seg button.on{background:var(--ink);color:#fff}
+#check .ned .nb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 6px}#check .ned .nb.fg{border-radius:50%;padding:0}#check .ned .nb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="brand"><div class="mark" aria-hidden="true">♬</div><div><h1>Mei Hanzi</h1><div class="slogan">Chỉ cần bạn tốt hơn hôm qua <b>1%.</b></div></div></div>
- <div class="head-actions"><button class="quiet" id="openLib">♫ Thư viện <span class="count" id="libc">0</span></button><button class="quiet hide-s" id="openHelp">Hướng dẫn</button><button class="quiet" id="openSet" aria-label="Cài đặt">⚙</button></div>
+ <div class="brand"><div class="mark" aria-hidden="true">♬</div><div><h1>Mei Piano</h1><div class="slogan">Chỉ cần bạn tốt hơn hôm qua <b>1%.</b></div></div></div>
+ <div class="head-actions"><button class="quiet" id="openLib">♫ Thư viện <span class="count" id="libc">0</span></button><button class="quiet hide-s" id="openHelp">Hướng dẫn</button></div>
 </header>
 <nav><span class="current">Luyện đàn</span><span id="navLib" role="button" tabindex="0">Thư viện bài hát</span><span id="navProg" role="button" tabindex="0">Theo dõi tiến bộ</span><span id="navHelp" role="button" tabindex="0">Kiến thức &amp; Mẹo</span></nav>
 <div class="workspace">
@@ -194,32 +230,31 @@ body.pm.kfit .w{font-size:9px}
   <button class="icon play" id="start" title="Bắt đầu / tạm dừng" aria-label="Bắt đầu">▶</button>
   <button class="icon" id="stop" title="Dừng" aria-label="Dừng"><svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="1"/></svg></button>
   <button class="icon" id="reset" title="Làm lại" aria-label="Làm lại">↶</button>
-  <label class="check"><input type="checkbox" id="metro"> Máy đếm nhịp</label>
-  <label class="check"><input type="checkbox" id="fing" checked> Số ngón tay</label>
-  <div class="field tfield"><label>Cỡ nốt</label><select id="zoom"><option value="0.85">Nhỏ</option><option value="1" selected>Vừa</option><option value="1.25">Lớn</option><option value="1.5">Rất lớn</option></select></div>
-  <div class="field tfield np"><label>Chữ trên phím</label><select id="names"><option value="c">Chỉ C (C4...)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></div>
-  <div class="field tfield pmonly"><label>Phím</label><select id="kbw"><option value="fit" selected>Hiện hết phím</option><option value="mid">Phím vừa</option><option value="big">Phím to</option></select></div>
-  <div class="field tfield pmonly"><label>Cỡ phím</label><select id="kbs"><option value="0">Phím tự động</option><option value="0.3">Phím thấp</option><option value="0.38">Phím vừa</option><option value="0.46">Phím cao</option><option value="0.54">Phím rất cao</option></select></div>
+  <label class="vi" title="Máy đếm nhịp" aria-label="Máy đếm nhịp"><input type="checkbox" id="metro"><svg viewBox="0 0 24 24"><path d="M9 3h6l4.2 18H4.8z"/><path d="M6.1 16.5h11.8"/><path d="M12 16.5 17.2 6"/><circle cx="15.7" cy="9" r="1.4" class="fl"/></svg></label>
+  <label class="vi" title="Số ngón tay" aria-label="Số ngón tay"><input type="checkbox" id="fing" checked><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></label>
+  <label class="vi" title="Vòng lặp" aria-label="Vòng lặp"><input type="checkbox" id="loopc"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></label>
+  <button type="button" class="vi gear" id="optBtn" title="Cài đặt" aria-label="Cài đặt" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  </div>
  <div class="transport">
   <div class="measurebar">
-   <label class="check"><input type="checkbox" id="loopc"> Vòng lặp</label>
-   <span class="sep"></span>
    <label class="check icon-toggle" title="Bật/tắt luyện từng ô" aria-label="Luyện theo ô"><input type="checkbox" id="sec"><span aria-hidden="true">▦</span></label>
    <span style="color:var(--muted)">Từ ô</span><select id="mA" aria-label="Từ ô"></select>
    <span style="color:var(--muted)">đến</span><select id="mB" aria-label="Đến ô"></select>
    <button class="small" id="mPrv" aria-label="Ô trước">←</button><button class="small" id="mNxt">Ô tiếp theo →</button>
-   <label class="check"><input type="checkbox" id="autoN"> Tự chuyển ô</label>
   </div>
   <span class="status" id="secst">Cả bài</span>
  </div>
- <div class="transport">
-  <label class="check icon-toggle" title="Hiện/ẩn tên nốt khóa Sol" aria-label="Hiện tên nốt khóa Sol"><input type="checkbox" id="nmT"><span aria-hidden="true">𝄞</span></label>
-  <label class="check icon-toggle" title="Hiện/ẩn tên nốt khóa Fa" aria-label="Hiện tên nốt khóa Fa"><input type="checkbox" id="nmB"><span aria-hidden="true">𝄢</span></label>
-  <label class="check"><input type="checkbox" id="fing2" checked> Số ngón tay</label>
-  <button class="small" id="plain" title="Ẩn tất cả tên nốt" aria-label="Ẩn tên nốt">◌</button>
- </div>
 </section>
+<div class="optpop" id="optPop" hidden>
+ <div class="ophead"><b>Cài đặt</b><button type="button" class="vi" id="optClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="oprow"><span>Cỡ nốt</span><select id="zoom"><option value="0.85">Nhỏ</option><option value="1" selected>Vừa</option><option value="1.25">Lớn</option><option value="1.5">Rất lớn</option></select></div>
+ <div class="oprow"><span>Chữ trên phím</span><select id="names"><option value="c">Chỉ C (C4...)</option><option value="vn">Đô Rê Mi</option><option value="en">C D E</option><option value="none">Ẩn</option></select></div>
+ <div class="oprow pmonly"><span>Độ rộng phím</span><select id="kbw"><option value="fit" selected>Hiện hết phím</option><option value="mid">Phím vừa</option><option value="big">Phím to</option></select></div>
+ <div class="oprow pmonly"><span>Độ cao phím</span><select id="kbs"><option value="0">Tự động</option><option value="0.3">Thấp</option><option value="0.38">Vừa</option><option value="0.46">Cao</option><option value="0.54">Rất cao</option></select></div>
+ <div class="oprow"><span>Tên nốt trên khuông</span><div class="opic"><label class="check icon-toggle" title="Tên nốt khóa Sol" aria-label="Hiện tên nốt khóa Sol"><input type="checkbox" id="nmT"><span aria-hidden="true">𝄞</span></label><label class="check icon-toggle" title="Tên nốt khóa Fa" aria-label="Hiện tên nốt khóa Fa"><input type="checkbox" id="nmB"><span aria-hidden="true">𝄢</span></label><button class="small" id="plain" title="Ẩn tất cả tên nốt" aria-label="Ẩn tên nốt">◌</button></div></div>
+ <div class="oprow"><span>Tự chuyển ô khi xong</span><label class="check"><input type="checkbox" id="autoN"></label></div>
+ <button type="button" class="btn opmore" id="openSet">Đàn MIDI · Khoá AI quét ảnh</button>
+</div>
 <section class="card stand">
  <div class="rot">📱 Bấm <b>▥ Chế độ ngang</b> để khuông nhạc và bàn phím to hết màn hình – không cần xoay máy.</div>
  <div class="score-head"><div><div class="score-title" id="stitle"></div><div class="score-sub" id="ssub"></div></div><div class="score-tools"><span style="font-size:10px;color:var(--muted)">Khóa Sol / Fa</span><span class="small" id="srange">–</span></div></div>
@@ -234,15 +269,13 @@ body.pm.kfit .w{font-size:9px}
 
 <section class="card" id="check">
   <h2>Kiểm tra &amp; sửa bản nhạc</h2>
-  <div class="sub">Bấm vào một ô nhịp trên khuông để chọn ô luyện; ô đó cũng hiện ở đây để xem, nghe và sửa. Đặt cạnh ảnh gốc để so từng ô.</div>
+  <div class="sub">Bấm vào một ô nhịp trên khuông để chọn ô luyện; ô đó hiện ở đây thành khuông lớn – chạm vào nốt để sửa cao độ, trường độ, ngón tay. Đặt cạnh ảnh gốc để so từng ô.</div>
   <div class="chips" id="errs"></div>
   <div class="row"><button id="verify" disabled>🔍 AI soát lại với ảnh gốc</button><button id="savebtn">💾 Lưu vào thư viện</button><span class="sub" id="savest"></span></div>
   <div id="medit"></div>
   <div class="imgs" id="orig"></div>
-  <details id="edit"><summary>Sửa toàn bài (dạng chữ)</summary>
-    <p class="sub">Mỗi dòng là một ô nhịp: <b>tay phải | tay trái</b>. Nốt dạng <b>Tên+Quãng:Độ dài@Ngón</b>: <b>E4:1@3</b>, <b>F#4:0.5</b>, <b>Bb3:2</b>, hợp âm <b>C3+G3:2@5+1</b>, lặng <b>R:1</b>, nối sang nốt sau thêm <b>~</b>, chùm ba <b>1/3</b>. Nốt đen = 1.</p>
+  <details id="edit"><summary>Thông tin bài (tên, nhịp, hoá biểu)</summary>
     <div class="row"><label class="f">Tên bài<input type="text" id="eTitle"></label><label class="f">Số phách<input type="number" id="eBeats" min="1" max="16" style="width:80px"></label><label class="f">Loại phách<select id="eBt"><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label><label class="f">Hoá biểu<select id="eKey"></select></label><label class="f">Ô lấy đà (nốt đen)<input type="number" id="ePick" min="0" step="0.25" style="width:110px"></label></div>
-    <textarea id="eAll" spellcheck="false" style="margin-top:8px"></textarea>
     <div class="row" style="margin-top:8px"><button id="eApply">↻ Áp dụng</button></div>
   </details>
 </section>
@@ -294,7 +327,8 @@ body.pm.kfit .w{font-size:9px}
  <div class="modal-body help">
   <p><b>Số ngón tay</b>: 1 cái, 2 trỏ, 3 giữa, 4 áp út, 5 út – trên nốt cho tay phải, dưới nốt cho tay trái, và hiện trên phím cần đánh. Số đen là số in trên sheet, số xám là máy gợi ý.</p>
   <p><b>Nghe mẫu</b>: máy đánh cả bài. <b>Chờ đánh đúng</b>: dừng ở từng nốt, nốt và phím cần đánh sáng lên (đỏ = tay phải, xám xanh = tay trái). <b>Theo nhịp</b>: chạy theo tốc độ, đếm vào 1 ô nhịp. Luyện một tay thì máy đánh tay kia.</p>
-  <p><b>Luyện từng ô</b>: bấm vào một ô trên khuông (hoặc bật ▦ và chọn Từ ô – đến ô). Bật <b>Vòng lặp</b> để lặp đoạn đó liên tục, hoặc <b>Tự chuyển ô</b> để xong đoạn này tự sang đoạn kế. Nút 𝄞 / 𝄢 hiện tên nốt Đô Rê Mi trên khuông Sol / Fa.</p>
+  <p><b>Luyện từng ô</b>: bấm vào một ô trên khuông (hoặc bật ▦ và chọn Từ ô – đến ô). Bật nút vòng tròn (vòng lặp) để lặp đoạn đó liên tục. Trong nút bánh răng (cài đặt): cỡ nốt, chữ trên phím, tên nốt 𝄞 / 𝄢, tự chuyển ô, đàn MIDI và khoá AI.</p>
+  <p><b>Sửa bài</b>: chạm một ô nhịp → khuông lớn hiện bên dưới. Chạm vào nốt, rồi dùng các nút nốt nhạc để đổi trường độ, mũi tên để lên/xuống nốt, ♯ ♭ ♮, hoặc bấm thẳng phím đàn để đổi thành nốt đó.</p>
   <p><b>Chế độ ngang</b>: khuông nhạc và bàn phím chiếm cả màn hình; điện thoại đang cầm dọc thì app tự quay ngang.</p>
   <p>Bàn phím máy tính: <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd> = Đô → Đô cao, <kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd> phím đen, <kbd>Z</kbd>/<kbd>X</kbd> đổi quãng tám (đang ở <b id="octv">4</b>), <kbd>Space</kbd> bắt đầu/dừng.</p>
   <p>Muốn chính xác tuyệt đối: xuất tệp MusicXML từ MuseScore (hoặc tải trên musescore.com) rồi mở trong Thư viện → “Mở MusicXML”.</p>
@@ -656,7 +690,7 @@ function hints(list){
 function autoPlay(n,when){tone(n.midi,when,n.dur*unitSec()*.95,.6);const dl=Math.max(0,(when-audio().currentTime)*1000);setTimeout(()=>flash(n.midi,'auto',Math.max(150,n.dur*unitSec()*900)),dl)}
 
 /* ---------- Người chơi nhấn phím ---------- */
-function press(m,src){if(held[m])return;held[m]=(src!=='midi'||$('midisnd').checked)?tone(m):{stop(){}};keys[m]?.classList.add('down');if(!run||mode==='listen')return;judge(m)}
+function press(m,src){if(held[m])return;held[m]=(src!=='midi'||$('midisnd').checked)?tone(m):{stop(){}};keys[m]?.classList.add('down');if(!run&&edKey(m))return;if(!run||mode==='listen')return;judge(m)}
 function release(m){if(held[m]){held[m].stop();delete held[m]}keys[m]?.classList.remove('down')}
 function judge(m){
  if(mode==='wait'){
@@ -757,23 +791,179 @@ function drawErrs(){
 }
 $('errs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pickM(+b.dataset.m);$('medit').scrollIntoView({behavior:'smooth',block:'nearest'})}};
 $('svgbox').addEventListener('click',e=>{const r=e.target.closest('.mhit');if(r&&!run)pickM(+r.dataset.m)});
-function pickM(i){selM=i;document.querySelectorAll('#svgbox .mhit').forEach(r=>r.classList.toggle('msel',+r.dataset.m===i));drawMEdit();if(i>=0&&S&&i<S.mstart.length){$('sec').checked=true;setRange(i,i);say('Đã chọn ô '+mNum(i)+' · bấm ▶ để luyện')}}
-function drawMEdit(){
- const box=$('medit');if(selM<0||!cur||selM>=cur.measures.length){box.innerHTML='';return}
- const m=cur.measures[selM],len=S.mlen[selM]??S.full;
- box.innerHTML=`<div class="medit"><div class="row"><b>Ô nhịp ${mNum(selM)}</b><span class="sub">cần ${fmt(len)} nốt đen mỗi tay</span></div>
- <label class="f">Tay phải (khuông trên)<input type="text" id="mR" spellcheck="false"></label>
- <label class="f">Tay trái (khuông dưới)<input type="text" id="mL" spellcheck="false"></label>
- <div class="row"><button id="mPrev">◀ Ô trước</button><button id="mNext">Ô sau ▶</button><button id="mPlay">🔊 Nghe ô này</button><button class="pri" id="mApply">✓ Áp dụng</button><button id="mIns">＋ Chèn ô trống sau</button><button id="mDel">🗑 Xoá ô</button><button id="mClose">Đóng</button></div></div>`;
- $('mR').value=m.R||'';$('mL').value=m.L||'';
- $('mPrev').onclick=()=>selM>0&&pickM(selM-1);$('mNext').onclick=()=>selM<cur.measures.length-1&&pickM(selM+1);
- $('mPlay').onclick=()=>{const md=mode;mode='listen';start(S.mstart[selM],S.mstart[selM]+S.mlen[selM]);mode=md};
- const apply=()=>{cur.measures[selM]={R:$('mR').value.trim(),L:$('mL').value.trim()};edited()};
- $('mApply').onclick=apply;[$('mR'),$('mL')].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}});
- $('mIns').onclick=()=>{cur.measures.splice(selM+1,0,{R:'',L:''});selM++;edited()};
- $('mDel').onclick=e=>{if(cur.measures.length<2)return;if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Bấm lần nữa để xoá';return}cur.measures.splice(selM,1);selM=Math.min(selM,cur.measures.length-1);edited()};
- $('mClose').onclick=()=>pickM(-1);
+function pickM(i){if(i!==selM){edI=-1;edP=0}selM=i;document.querySelectorAll('#svgbox .mhit').forEach(r=>r.classList.toggle('msel',+r.dataset.m===i));drawMEdit();if(i>=0&&S&&i<S.mstart.length){$('sec').checked=true;setRange(i,i);say('Đã chọn ô '+mNum(i)+' · bấm ▶ để luyện')}}
+/* ---------- Sửa ô nhịp bằng nốt nhạc (không cần gõ chữ) ---------- */
+let edH='R',edI=-1,edP=0,edKb=true;
+const NI={
+ w:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="5.6" ry="3.8" transform="rotate(-20 12 13)" stroke-width="2.3"/></svg>',
+ h:'<svg viewBox="0 0 24 24"><ellipse cx="10" cy="18" rx="4.3" ry="3" transform="rotate(-20 10 18)" stroke-width="2"/><path d="M14.1 17V3"/></svg>',
+ q:'<svg viewBox="0 0 24 24"><ellipse class="fl" cx="10" cy="18" rx="4.4" ry="3.1" transform="rotate(-20 10 18)"/><path d="M14.1 17V3"/></svg>',
+ e:'<svg viewBox="0 0 24 24"><ellipse class="fl" cx="9" cy="18" rx="4.4" ry="3.1" transform="rotate(-20 9 18)"/><path d="M13.1 17V3c0 4 6 5 5 11"/></svg>',
+ s:'<svg viewBox="0 0 24 24"><ellipse class="fl" cx="9" cy="18" rx="4.4" ry="3.1" transform="rotate(-20 9 18)"/><path d="M13.1 17V3c0 3 6 4 5 9M13.1 7.5c0 3 6 4 5 9"/></svg>',
+ dot:'<svg viewBox="0 0 24 24"><ellipse class="fl" cx="8" cy="15" rx="4.4" ry="3.1" transform="rotate(-20 8 15)"/><circle class="fl" cx="18" cy="15" r="2.2"/></svg>',
+ trip:'<svg viewBox="0 0 24 24"><path d="M3 10V6h18v4"/><path d="M9.5 13.5h5l-3 3.2c2.2-.3 3.6.7 3.6 2.3 0 2.4-3.8 2.8-5.4 1.2"/></svg>',
+ tie:'<svg viewBox="0 0 24 24"><ellipse class="fl" cx="5.5" cy="10" rx="3" ry="2.2"/><ellipse class="fl" cx="18.5" cy="10" rx="3" ry="2.2"/><path d="M4 14.5c4 5 12 5 16 0"/></svg>',
+ rest:'<svg viewBox="0 0 24 24"><path d="M10 2.5l4.5 5-3.5 4 4.5 5c-2.5-1.2-5.5-.6-4 3" stroke-width="2.2"/></svg>',
+ up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" stroke-width="2.2"/></svg>',
+ dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke-width="2.2"/></svg>',
+ ou:'<svg viewBox="0 0 24 24"><path d="M6 12l6-6 6 6M6 19l6-6 6 6" stroke-width="2"/></svg>',
+ od:'<svg viewBox="0 0 24 24"><path d="M6 5l6 6 6-6M6 12l6 6 6-6" stroke-width="2"/></svg>',
+ add:'<svg viewBox="0 0 24 24"><ellipse class="fl" cx="8" cy="17" rx="4.3" ry="3" transform="rotate(-20 8 17)"/><path d="M12 16V5M19 4v7M15.5 7.5h7"/></svg>',
+ chord:'<svg viewBox="0 0 24 24"><ellipse class="fl" cx="8" cy="18" rx="4.2" ry="2.9" transform="rotate(-20 8 18)"/><ellipse class="fl" cx="8" cy="11.5" rx="4.2" ry="2.9" transform="rotate(-20 8 11.5)"/><path d="M19 3v7M15.5 6.5h7"/></svg>',
+ del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
+ L:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke-width="2.2"/></svg>',
+ R:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2.2"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path class="fl" d="M7 4.5l13 7.5-13 7.5z"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke-width="2.2"/></svg>',
+ kb:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M7.25 13v6M12 13v6M16.75 13v6"/><path class="fl" d="M5.6 5h3v8h-3zM10.5 5h3v8h-3zM15.4 5h3v8h-3z"/></svg>',
+ mIns:'<svg viewBox="0 0 24 24"><path d="M3 5v14M9 5v14M14 12h7M17.5 8.5v7"/></svg>',
+ mDel:'<svg viewBox="0 0 24 24"><path d="M3 5v14M9 5v14M14 12h7"/></svg>'
+};
+const pMidi=p=>(p.oct+1)*12+SEMI[STEPS.indexOf(p.step)]+p.alter;
+const kAlt=st=>{const f=S?S.fifths:0;if(f>0)return 'FCGDAEB'.indexOf(st)<f?1:0;if(f<0)return 'BEADGCF'.indexOf(st)<-f?-1:0;return 0};
+function tParse(str){
+ return String(str||'').trim().split(/\s+/).filter(Boolean).map(tok=>{
+  let s=tok,tie=false;if(s.endsWith('~')){tie=true;s=s.slice(0,-1)}
+  const at=s.indexOf('@'),main=at<0?s:s.slice(0,at),fs=at<0?'':s.slice(at+1);
+  const ci=main.indexOf(':'),p=ci<0?main:main.slice(0,ci),du=ci<0?1:pd(main.slice(ci+1));
+  if(!(du>0))return{raw:tok,dur:0};
+  if(p.toUpperCase()==='R')return{rest:1,dur:du};
+  const fl=fs?fs.split('+').map(x=>parseInt(x)||0):[];
+  const ps=p.split('+').map((x,i)=>{const n=pn(x);return n?{step:n.step,alter:n.alter,oct:n.oct,f:fl[i]||0}:null});
+  if(ps.some(x=>!x))return{raw:tok,dur:du};
+  return{ps,dur:du,tie};
+ });
 }
+function tStr(t){
+ if(t.raw)return t.raw;const d=fmt(t.dur);if(t.rest||!t.ps?.length)return 'R:'+d;
+ const f=t.ps.some(p=>p.f)?'@'+t.ps.map(p=>p.f||0).join('+'):'';
+ return t.ps.map(pname).join('+')+':'+d+f+(t.tie?'~':'');
+}
+function spell(m){const pc=((m%12)+12)%12,oct=Math.floor(m/12)-1;
+ const SH=[['C',0],['C',1],['D',0],['D',1],['E',0],['F',0],['F',1],['G',0],['G',1],['A',0],['A',1],['B',0]],FL=[['C',0],['D',-1],['D',0],['E',-1],['E',0],['F',0],['G',-1],['G',0],['A',-1],['A',0],['B',-1],['B',0]];
+ const[st,al]=((S?.fifths||0)<0?FL:SH)[pc];return{step:st,alter:al,oct}}
+function durInfo(d){const trip=isTrip(d),v=trip?d*1.5:d,dot=[3,1.5,.75,.375,.1875].some(x=>Math.abs(x-v)<EPS);return{trip,dot,base:dot?v/1.5:v}}
+const mkDur=(b,dot,trip)=>b*(dot?1.5:1)*(trip?2/3:1);
+function edTok(){const m=cur.measures[selM];return{R:tParse(m.R),L:tParse(m.L)}}
+function drawMEdit(){
+ const box=$('medit');if(selM<0||!cur||!S||selM>=cur.measures.length){box.innerHTML='';return}
+ const T=edTok(),len=S.mlen[selM]??S.full,tk=T[edH];
+ if(edI>=tk.length)edI=tk.length-1;const t=edI>=0?tk[edI]:null;if(t?.ps&&edP>=t.ps.length)edP=0;
+ const isN=!!t?.ps,di=t?durInfo(t.dur):null,p=isN?t.ps[edP]:null;
+ const sum=h=>T[h].reduce((a,x)=>a+x.dur,0),bt=h=>{const v=sum(h),ok=Math.abs(v-len)<EPS;return `<b class="${ok?'ok':'bad'}">${fmt(v)}/${fmt(len)}</b>`};
+ const B=(act,ic,ti,o={})=>`<button type="button" class="nb${o.on?' on':''}${o.cls?' '+o.cls:''}" data-a="${act}"${o.v!=null?` data-v="${o.v}"`:''} title="${ti}" aria-label="${ti}"${o.off?' disabled':''}>${ic}</button>`;
+ const D=[[4,'w','Nốt tròn'],[2,'h','Nốt trắng'],[1,'q','Nốt đen'],[.5,'e','Nốt móc đơn'],[.25,'s','Nốt móc kép']];
+ box.innerHTML=`<div class="ned">
+ <div class="top"><b>Ô nhịp ${mNum(selM)}</b>
+  <div class="seg" id="edHand"><button data-v="R" class="${edH==='R'?'on':''}">Tay phải</button><button data-v="L" class="${edH==='L'?'on':''}">Tay trái</button></div>
+  <span class="beat">Phải ${bt('R')} · Trái ${bt('L')} nốt đen</span>
+  <span style="margin-left:auto;display:flex;gap:4px">${B('pm',NI.L,'Ô trước',{off:selM<=0})}${B('nm',NI.R,'Ô sau',{off:selM>=cur.measures.length-1})}${B('play',NI.play,'Nghe ô này')}${B('close',NI.x,'Đóng')}</span></div>
+ <div class="nstaff" id="nstaff"></div>
+ <div class="ntools">
+  <div class="grp">${D.map(([v,ic,ti])=>B('dur',NI[ic],ti,{v,on:di&&Math.abs(di.base-v)<EPS,off:!t})).join('')}${B('dot',NI.dot,'Nốt chấm dôi',{on:di?.dot,off:!t})}${B('trip',NI.trip,'Chùm ba',{on:di?.trip,off:!t})}${B('tie',NI.tie,'Nối sang nốt sau',{on:t?.tie,off:!isN})}</div>
+  <div class="grp">${B('up',NI.up,'Lên một nốt',{off:!isN})}${B('dn',NI.dn,'Xuống một nốt',{off:!isN})}${B('ou',NI.ou,'Lên quãng tám',{off:!isN})}${B('od',NI.od,'Xuống quãng tám',{off:!isN})}</div>
+  <div class="grp">${B('acc','♯','Thăng',{v:1,on:p?.alter===1,off:!isN})}${B('acc','♭','Giáng',{v:-1,on:p?.alter===-1,off:!isN})}${B('acc','♮','Bình',{v:0,on:p&&p.alter===0,off:!isN})}</div>
+  <div class="grp">${B('rest',NI.rest,isN?'Đổi thành dấu lặng':'Đổi thành nốt',{on:!!t&&!isN,off:!t})}${B('add',NI.add,'Thêm nốt sau')}${B('chord',NI.chord,'Thêm nốt vào hợp âm',{off:!isN})}${B('del',NI.del,'Xoá nốt',{off:!t})}</div>
+  <div class="grp">${[1,2,3,4,5].map(f=>B('fg',f,'Ngón '+f,{v:f,cls:'fg',on:p?.f===f,off:!isN})).join('')}${B('fg',NI.x,'Bỏ số ngón',{v:0,off:!isN||!p?.f})}</div>
+  <div class="grp">${B('kb',NI.kb,'Chạm phím đàn để đổi nốt đang chọn',{on:edKb})}</div>
+ </div>
+ ${isN&&t.ps.length>1?`<div class="ntools chord">${t.ps.map((x,k)=>B('pk',solf(x)+x.oct,'Chọn nốt trong hợp âm',{v:k,on:k===edP})).join('')}</div>`:''}
+ <div class="ntools">${B('mIns',NI.mIns,'Chèn ô trống sau ô này')}${B('mDel',NI.mDel,'Xoá ô này')}</div>
+ </div>`;
+ drawNStaff(T,len);
+ $('edHand').onclick=e=>{const b=e.target.closest('button');if(!b)return;edH=b.dataset.v;edI=-1;edP=0;drawMEdit()};
+ box.querySelector('.ned').onclick=edClick;
+}
+function drawNStaff(T,len){
+ const box=$('nstaff');if(!VF){box.innerHTML='<p class="wait">Đang tải bộ vẽ nốt nhạc…</p>';return}
+ box.innerHTML='';const div=document.createElement('div');box.appendChild(div);
+ const keyN=KEYN[S.fifths]||'C',nP=h=>T[h].reduce((a,t)=>a+(t.dur>0?parts(t.dur).length:0),0);
+ const W=Math.max(320,Math.max(nP('R'),nP('L'),1)*54+150),HH=280,NS='http://www.w3.org/2000/svg';
+ const ren=new VF.Renderer(div,VF.Renderer.Backends.SVG);ren.resize(W,HH);const ctx=ren.getContext();
+ const top=new VF.Stave(12,16,W-24),bot=new VF.Stave(12,146,W-24);
+ top.addClef(S.clefR).addKeySignature(keyN);bot.addClef(S.clefL).addKeySignature(keyN);
+ const sx=Math.max(top.getNoteStartX(),bot.getNoteStartX());top.setNoteStartX(sx);bot.setNoteStartX(sx);
+ top.setContext(ctx).draw();bot.setContext(ctx).draw();
+ const C=VF.StaveConnector;new C(top,bot).setType(C.type.BRACE).setContext(ctx).draw();new C(top,bot).setType(C.type.SINGLE_LEFT).setContext(ctx).draw();new C(top,bot).setType(C.type.SINGLE_RIGHT).setContext(ctx).draw();
+ const hits=[],V={};
+ for(const h of['R','L']){
+  const clef=h==='R'?S.clefR:S.clefL,st=h==='R'?top:bot,rk=[clef==='bass'?'d/3':'b/4'],notes=[],tups=[],ties=[];let run=[],rs=0,prev=null;
+  const flush=()=>{if(run.length>1)tups.push(new VF.Tuplet(run,{num_notes:3,notes_occupied:2}));run=[];rs=0};
+  T[h].forEach((t,i)=>{
+   if(!(t.dur>0))return;const isN=!!t.ps?.length,srt=isN?t.ps.map((x,k)=>({x,k})).sort((a,b)=>pMidi(a.x)-pMidi(b.x)):[],sel=h===edH&&i===edI;let first=null,last=null;const mine=[];
+   parts(t.dur).forEach((pp,pi)=>{
+    let sn;
+    if(isN){sn=new VF.StaveNote({clef,keys:srt.map(o=>keyStr(o.x)),duration:pp.code,auto_stem:true});
+     if(pi===0){const list=h==='R'?srt:[...srt].reverse();for(const o of list){if(!o.x.f)continue;sn.addModifier(new VF.Annotation(String(o.x.f)).setFont('Arial',13,'bold').setVerticalJustification(h==='R'?VF.Annotation.VerticalJustify.TOP:VF.Annotation.VerticalJustify.BOTTOM),0)}}
+     if(pi>0&&last)ties.push([last,sn,srt.length])}
+    else sn=new VF.StaveNote({clef,keys:rk,duration:pp.code+'r'});
+    if(pp.dots){if(VF.Dot.buildAndAttach)VF.Dot.buildAndAttach([sn],{all:true});else sn.addDotToAll?.()}
+    if(sel)sn.setStyle({fillStyle:'#a33b4a',strokeStyle:'#a33b4a'});
+    if(!first)first=sn;last=sn;mine.push(sn);
+    if(pp.trip){run.push(sn);rs+=pp.val/1.5;if(Math.abs(rs*2-Math.round(rs*2))<.02)flush()}else flush();
+    notes.push(sn);
+   });
+   if(prev&&prev.tie&&isN)ties.push([prev.sn,first,Math.min(prev.n,srt.length)]);
+   prev=isN?{sn:last,tie:t.tie,n:srt.length}:null;hits.push({h,i,sns:mine});
+  });
+  flush();
+  if(!notes.length)notes.push(new VF.GhostNote({duration:'q'}));
+  const v=new VF.Voice({num_beats:Math.max(1,Math.round(Math.max(len,T[h].reduce((a,t)=>a+t.dur,0))*4)),beat_value:16});v.setMode(VF.Voice.Mode.SOFT);v.addTickables(notes);
+  if(VF.Accidental.applyAccidentals)try{VF.Accidental.applyAccidentals([v],keyN)}catch(e){}
+  let beams=[];try{beams=VF.Beam.generateBeams(notes.filter(n=>!(n instanceof VF.GhostNote)))}catch(e){}
+  notes.forEach(n=>n.setStave(st));V[h]={v,beams,tups,ties,st};
+ }
+ try{
+  new VF.Formatter().joinVoices([V.R.v]).joinVoices([V.L.v]).format([V.R.v,V.L.v],Math.max(60,W-sx-40));
+  for(const h of['R','L']){const o=V[h];o.v.draw(ctx,o.st);o.beams.forEach(b=>b.setContext(ctx).draw());o.tups.forEach(t=>t.setContext(ctx).draw());
+   for(const[a,b,n]of o.ties){try{const ix=[...Array(n).keys()];new VF.StaveTie({first_note:a,last_note:b,first_indices:ix,last_indices:ix}).setContext(ctx).draw()}catch(e){}}}
+ }catch(err){console.warn(err);box.insertAdjacentHTML('beforeend','<p class="sub" style="padding:6px 10px">Ô này có nốt chưa vẽ được – hãy chọn nốt và chỉnh lại trường độ.</p>')}
+ const svg=div.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${W} ${HH}`);
+ const bg=document.createElementNS(NS,'g'),fg=document.createElementNS(NS,'g');
+ for(const[h,st]of[['R',top],['L',bot]]){const r=document.createElementNS(NS,'rect');const y=st.getYForLine(0)-34;Object.entries({x:0,y,width:W,height:st.getYForLine(4)-y+34,class:'hzone'+(h===edH?' on':''),'data-h':h}).forEach(([k,v])=>r.setAttribute(k,v));bg.appendChild(r)}
+ for(const o of hits){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const sn of o.sns){try{const b=sn.getBoundingBox();if(!b)continue;x0=Math.min(x0,b.getX());x1=Math.max(x1,b.getX()+b.getW());y0=Math.min(y0,b.getY());y1=Math.max(y1,b.getY()+b.getH())}catch(e){}}
+  if(x0>x1)continue;const r=document.createElementNS(NS,'rect');Object.entries({x:x0-7,y:y0-8,width:x1-x0+14,height:y1-y0+16,rx:5,class:'nhit','data-h':o.h,'data-i':o.i,fill:o.h===edH&&o.i===edI?'rgba(163,59,74,.10)':'transparent',style:'cursor:pointer'}).forEach(([k,v])=>r.setAttribute(k,v));fg.appendChild(r)}
+ svg.insertBefore(bg,svg.firstChild);svg.appendChild(fg);
+}
+function edClick(e){
+ const hit=e.target.closest('.nhit');if(hit){edH=hit.dataset.h;edI=+hit.dataset.i;edP=0;drawMEdit();const t=edTok()[edH][edI];if(t?.ps)t.ps.forEach(p=>tone(pMidi(p),0,.45,.6));return}
+ const z=e.target.closest('.hzone');if(z){edH=z.dataset.h;edI=-1;edP=0;drawMEdit();return}
+ const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a,v=b.dataset.v;
+ if(a==='pm'){selM>0&&pickM(selM-1);return}if(a==='nm'){selM<cur.measures.length-1&&pickM(selM+1);return}
+ if(a==='play'){const md=mode;mode='listen';start(S.mstart[selM],S.mstart[selM]+S.mlen[selM]);mode=md;return}
+ if(a==='close'){pickM(-1);return}
+ if(a==='kb'){edKb=!edKb;drawMEdit();toast(edKb?'Chạm phím đàn sẽ đổi nốt đang chọn':'Phím đàn chỉ để đánh thử');return}
+ if(a==='pk'){edP=+v;drawMEdit();return}
+ if(a==='mIns'){cur.measures=cur.measures.map(x=>({...x}));cur.measures.splice(selM+1,0,{R:'',L:''});selM++;edI=-1;edited();return}
+ if(a==='mDel'){if(cur.measures.length<2)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';toast('Bấm lần nữa để xoá ô '+mNum(selM));return}cur.measures=cur.measures.filter((_,i)=>i!==selM);selM=Math.min(selM,cur.measures.length-1);edI=-1;edited();return}
+ edAct(a,v);
+}
+function edAct(a,v){
+ const T=edTok(),tk=T[edH];let t=edI>=0?tk[edI]:null;
+ const defP=()=>{const st='C';return{step:st,alter:kAlt(st),oct:edH==='R'?5:3,f:0}};
+ const mv=(p,d)=>{let i=STEPS.indexOf(p.step)+d,o=p.oct;if(i>6){i=0;o++}if(i<0){i=6;o--}if(o<0||o>8)return;p.step=STEPS[i];p.oct=o;p.alter=kAlt(p.step)};
+ const p=t?.ps?t.ps[edP]:null;let hear=null;
+ switch(a){
+  case 'dur':{if(!t)return;const d=durInfo(t.dur);t.dur=mkDur(+v,d.dot,d.trip);break}
+  case 'dot':{if(!t)return;const d=durInfo(t.dur);t.dur=mkDur(d.base,!d.dot,d.trip);break}
+  case 'trip':{if(!t)return;const d=durInfo(t.dur);t.dur=mkDur(d.base,d.dot,!d.trip);break}
+  case 'tie':if(!p)return;t.tie=!t.tie;break;
+  case 'up':case 'dn':if(!p)return;mv(p,a==='up'?1:-1);hear=p;break;
+  case 'ou':case 'od':if(!p)return;p.oct=Math.max(0,Math.min(8,p.oct+(a==='ou'?1:-1)));hear=p;break;
+  case 'acc':if(!p)return;p.alter=+v;hear=p;break;
+  case 'rest':if(!t)return;tk[edI]=t.ps?{rest:1,dur:t.dur}:{ps:[defP()],dur:t.dur,tie:false};break;
+  case 'add':{const n=t&&!t.raw?JSON.parse(JSON.stringify(t)):{ps:[defP()],dur:1,tie:false};if(n.ps)n.ps.forEach(x=>x.f=0);n.tie=false;tk.splice(edI+1,0,n);edI++;edP=0;break}
+  case 'chord':{if(!p)return;const hi=[...t.ps].sort((x,y)=>pMidi(y)-pMidi(x))[0],n={...hi,f:0};mv(n,2);t.ps.push(n);edP=t.ps.length-1;hear=n;break}
+  case 'del':if(!t)return;if(t.ps&&t.ps.length>1){t.ps.splice(edP,1);edP=0}else{tk.splice(edI,1);edI=Math.min(edI,tk.length-1);edP=0}break;
+  case 'fg':if(!p)return;p.f=+v;break;
+  case 'key':{const sp=spell(+v);if(p){t.ps[edP]={...sp,f:p.f}}else if(t){tk[edI]={ps:[{...sp,f:0}],dur:t.dur,tie:false}}else return;break}
+  default:return;
+ }
+ if(hear&&a!=='key')tone(pMidi(hear),0,.45,.6);
+ cur.measures=cur.measures.map(x=>({...x}));cur.measures[selM]={R:T.R.map(tStr).join(' '),L:T.L.map(tStr).join(' ')};edited();
+}
+function edKey(m){if(run||!edKb||selM<0||edI<0||!cur||!$('medit').firstChild)return false;edAct('key',m);return true}
 function edited(){
  const keep=selM;cur.checked='';
  if(cur.preset){cur={...cur,id:null,preset:0,title:cur.title+' (đã sửa)'};}
@@ -782,13 +972,10 @@ function edited(){
 }
 function fillEdit(){
  $('eTitle').value=cur.title||'';$('eBeats').value=S.beats;$('eBt').value=String(S.bt);$('eKey').value=String(S.fifths);$('ePick').value=S.pickup||0;
- $('eAll').value=cur.measures.map((m,i)=>`${i+1}. ${m.R||''} | ${m.L||''}`).join('\n');
 }
 $('eKey').innerHTML=Object.keys(KEYVN).sort((a,b)=>a-b).map(k=>`<option value="${k}">${KEYVN[k]}</option>`).join('');
 $('eApply').onclick=()=>{
- const ms=$('eAll').value.split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'')).filter(l=>l.trim()).map(l=>{const[a,b]=l.split('|');return{R:(a||'').trim(),L:(b||'').trim()}});
- if(!ms.length){say('Chưa có ô nhịp nào','bad');return}
- Object.assign(cur,{title:$('eTitle').value.trim()||'Bài nhạc',beats:Math.max(1,Math.min(16,+$('eBeats').value||4)),beatType:+$('eBt').value,fifths:+$('eKey').value,pickup:Math.max(0,+$('ePick').value||0),measures:ms});
+ Object.assign(cur,{title:$('eTitle').value.trim()||'Bài nhạc',beats:Math.max(1,Math.min(16,+$('eBeats').value||4)),beatType:+$('eBt').value,fifths:+$('eKey').value,pickup:Math.max(0,+$('ePick').value||0)});
  selM=-1;edited();
 };
 function drawOrig(){
@@ -1051,15 +1238,21 @@ function openD(id){const d=$(id);try{d.showModal()}catch(e){d.setAttribute('open
 function closeD(id){const d=$(id);if(!d.open)return;try{d.close()}catch(e){d.removeAttribute('open')}}
 for(const id of['libDlg','setDlg','helpDlg'])$(id).addEventListener('click',e=>{if(e.target===$(id))closeD(id)});
 $('openLib').onclick=$('openLib2').onclick=$('navLib').onclick=()=>{renderLib();openD('libDlg')};
-$('closeLib').onclick=()=>closeD('libDlg');$('openSet').onclick=()=>openD('setDlg');$('closeSet').onclick=()=>closeD('setDlg');
+$('closeLib').onclick=()=>closeD('libDlg');$('openSet').onclick=()=>{optShow(false);openD('setDlg')};$('closeSet').onclick=()=>closeD('setDlg');
 $('openHelp').onclick=$('navHelp').onclick=()=>openD('helpDlg');$('closeHelp').onclick=()=>closeD('helpDlg');
 $('navProg').onclick=()=>$('progsec').scrollIntoView({behavior:'smooth',block:'start'});
 for(const id of['navLib','navProg','navHelp'])$(id).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(id).onclick()}};
 $('saveCur').onclick=()=>{if(!cur)return;$('savebtn').onclick();toast('Đã lưu “'+cur.title+'” vào thư viện')};
 {const g=$('goscan').onclick;$('goscan').onclick=()=>{closeD('libDlg');g()}}
 {const f=$('file').onchange;$('file').onchange=async e=>{closeD('libDlg');await f(e)}}
-{const f=$('fing').onchange;$('fing').onchange=()=>{$('fing2').checked=$('fing').checked;f()}}
-$('fing2').onchange=()=>{$('fing').checked=$('fing2').checked;$('fing').onchange()};
+/* Nút biểu tượng bật/tắt + bảng cài đặt */
+const viSync=()=>document.querySelectorAll('label.vi').forEach(l=>{const i=l.querySelector('input');l.classList.toggle('on',i.checked);l.setAttribute('aria-pressed',i.checked)});
+document.querySelectorAll('label.vi input').forEach(i=>i.addEventListener('change',()=>{viSync();if(i.id==='metro')toast(i.checked?'Bật máy đếm nhịp':'Tắt máy đếm nhịp');if(i.id==='loopc')toast(i.checked?'Bật vòng lặp đoạn đang luyện':'Tắt vòng lặp');if(i.id==='fing')toast(i.checked?'Hiện số ngón tay':'Ẩn số ngón tay')}));
+viSync();
+function optShow(on){const p=$('optPop');p.hidden=!on;$('optBtn').setAttribute('aria-expanded',on);if(on){const c=$('ctl');p.style.top=(c.offsetTop+c.offsetHeight-2)+'px'}}
+$('optBtn').onclick=e=>{e.stopPropagation();optShow($('optPop').hidden)};
+$('optClose').onclick=()=>optShow(false);
+document.addEventListener('pointerdown',e=>{if(!$('optPop').hidden&&!e.target.closest('#optPop,#optBtn'))optShow(false)});
 $('nmT').onchange=$('nmB').onchange=()=>{stop(true);render()};
 $('plain').onclick=()=>{$('nmT').checked=false;$('nmB').checked=false;stop(true);render();toast('Đã ẩn tên nốt')};
 $('sec').onchange=()=>{stop(true);drawRange()};
@@ -1067,7 +1260,7 @@ $('mA').onchange=()=>{stop(true);$('sec').checked=true;const[a]=[+$('mA').value]
 $('mB').onchange=()=>{stop(true);$('sec').checked=true;const b=+$('mB').value;setRange(Math.min(+$('mA').value,b),b)};
 const shiftR=d=>{if(!S)return;stop(true);$('sec').checked=true;const[a,b]=rangeAB(),w=b-a+1,n=S.mstart.length;const na=Math.max(0,Math.min(n-w,a+d*w));setRange(na,na+w-1)};
 $('mPrv').onclick=()=>shiftR(-1);$('mNxt').onclick=()=>shiftR(1);
-$('loopc').onchange=e=>{if(e.target.checked)$('autoN').checked=false};$('autoN').onchange=e=>{if(e.target.checked){$('loopc').checked=false;if(!$('sec').checked){$('sec').checked=true;drawRange()}}};
+$('loopc').onchange=e=>{if(e.target.checked)$('autoN').checked=false};$('autoN').onchange=e=>{if(e.target.checked){$('loopc').checked=false;viSync();if(!$('sec').checked){$('sec').checked=true;drawRange()}}};
 loadStats();
 
 /* ---------- Khởi động ---------- */

@@ -918,11 +918,11 @@ function drawNStaff(T,len){
   for(const h of['R','L']){const o=V[h];o.v.draw(ctx,o.st);o.beams.forEach(b=>b.setContext(ctx).draw());o.tups.forEach(t=>t.setContext(ctx).draw());
    for(const[a,b,n]of o.ties){try{const ix=[...Array(n).keys()];new VF.StaveTie({first_note:a,last_note:b,first_indices:ix,last_indices:ix}).setContext(ctx).draw()}catch(e){}}}
  }catch(err){console.warn(err);box.insertAdjacentHTML('beforeend','<p class="sub" style="padding:6px 10px">Ô này có nốt chưa vẽ được – hãy chọn nốt và chỉnh lại trường độ.</p>')}
- const svg=div.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${W} ${HH}`);
+ const svg=div.querySelector('svg');svg.setAttribute('viewBox',`0 0 ${W} ${HH}`);const zz=innerWidth<700?1.1:1.35;svg.setAttribute('width',Math.round(W*zz));svg.setAttribute('height',Math.round(HH*zz));svg.style.width=Math.round(W*zz)+'px';svg.style.height=Math.round(HH*zz)+'px';
  const bg=document.createElementNS(NS,'g'),fg=document.createElementNS(NS,'g');
  for(const[h,st]of[['R',top],['L',bot]]){const r=document.createElementNS(NS,'rect');const y=st.getYForLine(0)-34;Object.entries({x:0,y,width:W,height:st.getYForLine(4)-y+34,class:'hzone'+(h===edH?' on':''),'data-h':h}).forEach(([k,v])=>r.setAttribute(k,v));bg.appendChild(r)}
  for(const o of hits){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const sn of o.sns){try{const b=sn.getBoundingBox();if(!b)continue;x0=Math.min(x0,b.getX());x1=Math.max(x1,b.getX()+b.getW());y0=Math.min(y0,b.getY());y1=Math.max(y1,b.getY()+b.getH())}catch(e){}}
-  if(x0>x1)continue;const r=document.createElementNS(NS,'rect');Object.entries({x:x0-7,y:y0-8,width:x1-x0+14,height:y1-y0+16,rx:5,class:'nhit','data-h':o.h,'data-i':o.i,fill:o.h===edH&&o.i===edI?'rgba(163,59,74,.10)':'transparent',style:'cursor:pointer'}).forEach(([k,v])=>r.setAttribute(k,v));fg.appendChild(r)}
+  if(x0>x1)continue;const r=document.createElementNS(NS,'rect');Object.entries({x:x0-7,y:y0-8,width:x1-x0+14,height:y1-y0+16,rx:5,class:'nhit','data-h':o.h,'data-i':o.i,fill:o.h===edH&&o.i===edI?'rgba(163,59,74,.10)':'transparent',stroke:'none',style:'cursor:pointer'}).forEach(([k,v])=>r.setAttribute(k,v));fg.appendChild(r)}
  svg.insertBefore(bg,svg.firstChild);svg.appendChild(fg);
 }
 function edClick(e){

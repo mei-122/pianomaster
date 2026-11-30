@@ -43,7 +43,7 @@ select{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding
 .tempo{display:flex;gap:7px;align-items:center}.tempo input{width:85px;accent-color:var(--tan)}.tempo b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
 .transport{display:flex;gap:7px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:11px;padding-top:10px}
 .transport+.transport{margin-top:8px}
-.icon{width:37px;height:35px;display:grid;place-items:center;font-size:16px;padding:0}.icon.play{background:var(--ink);color:#fff;border-color:var(--ink)}.icon svg{width:14px;height:14px;fill:currentColor}
+.icon{width:37px;height:35px;display:grid;place-items:center;font-size:16px;padding:0}.icon.play{background:var(--ink);color:#fff;border-color:var(--ink);border-radius:10px}.icon svg{width:14px;height:14px;fill:currentColor}.icon svg.pl{width:20px;height:20px;fill:#fff}.icon.rs svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sep{height:25px;width:1px;background:var(--line);margin:0 3px}
 .check{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--muted);cursor:pointer}.check input{accent-color:var(--tan);margin:0}
 .small{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding:6px 9px;white-space:nowrap}.small.on{background:var(--soft);border-color:var(--tan2)}
@@ -159,9 +159,9 @@ body.pm #ctl .field label,body.pm #ctl label.f{font-size:0;margin:0;gap:0}
 body.pm #ctl .field,body.pm #ctl .group{flex:none}
 body.pm #ctl select{width:auto;padding:6px 7px}
 body.pm #ctl .status{display:none}
-body.pm .stand{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:4px 0 0;padding:4px 4px 0;border-radius:9px 9px 0 0}
+body.pm .stand{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin:4px 0 0;padding:4px 4px 0;border-radius:9px 9px 0 0}
 body.pm .sheet{flex:1 1 auto;min-height:0;overflow-y:hidden;border-top:0;padding-top:0}
-body.pm .kbcard{flex:none;margin:0}
+body.pm .kbcard{flex:none;margin:0 0 auto}
 body.pm .practice{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;border-radius:0;padding:3px 8px}
 body.pm .sndtip{display:none!important}
 body.pm .kb{height:var(--kbh,44vh);min-height:90px}
@@ -212,7 +212,7 @@ body.pm.kfit .w{font-size:9px}
 <div class="app">
 <header>
  <div class="brand"><div class="mark" aria-hidden="true">♬</div><div><h1>Mei Piano</h1><div class="slogan">Chỉ cần bạn tốt hơn hôm qua <b>1%.</b></div></div></div>
- <div class="head-actions"><button class="quiet" id="openLib">♫ Thư viện <span class="count" id="libc">0</span></button><button class="quiet hide-s" id="openHelp">Hướng dẫn</button></div>
+ <div class="head-actions"><button class="quiet" id="openLib">Thư viện <span class="count" id="libc">0</span></button><button class="quiet hide-s" id="openHelp">Hướng dẫn</button></div>
 </header>
 <nav><span class="current">Luyện đàn</span><span id="navLib" role="button" tabindex="0">Thư viện bài hát</span><span id="navProg" role="button" tabindex="0">Theo dõi tiến bộ</span><span id="navHelp" role="button" tabindex="0">Kiến thức &amp; Mẹo</span></nav>
 <div class="workspace">
@@ -226,9 +226,9 @@ body.pm.kfit .w{font-size:9px}
   <div class="field tempo-field"><label>Tốc độ (nhịp/phút)</label><div class="tempo"><button type="button" class="small" id="bpmDn" aria-label="Chậm hơn">−</button><input id="bpm" type="range" min="20" max="220" value="90" aria-label="Tốc độ"><b id="bpmv">90</b><button type="button" class="small" id="bpmUp" aria-label="Nhanh hơn">+</button></div></div>
  </div>
  <div class="transport t1">
-  <button class="btn dark" id="pmOn">▥ Chế độ ngang</button><button class="btn" id="pmOff">✕ Thoát</button>
-  <button class="icon play" id="start" title="Phát / dừng" aria-label="Phát">▶</button>
-  <button class="icon" id="reset" title="Làm lại" aria-label="Làm lại">↶</button>
+  <button class="btn dark" id="pmOn">Chế độ ngang</button><button class="btn" id="pmOff">✕ Thoát</button>
+  <button class="icon play" id="start" title="Phát / dừng" aria-label="Phát"><svg viewBox="0 0 24 24" class="pl"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l10.6-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></button>
+  <button class="icon rs" id="reset" title="Về đầu bài" aria-label="Về đầu bài"><svg viewBox="0 0 24 24"><path d="M6 5.5v13"/><path d="M18.5 6.2v11.6a.8.8 0 0 1-1.25.66L9.6 12.66a.8.8 0 0 1 0-1.32l7.65-5.8a.8.8 0 0 1 1.25.66z"/></svg></button>
   <label class="vi" title="Máy đếm nhịp" aria-label="Máy đếm nhịp"><input type="checkbox" id="metro"><svg viewBox="0 0 24 24"><path d="M9 3h6l4.2 18H4.8z"/><path d="M6.1 16.5h11.8"/><path d="M12 16.5 17.2 6"/><circle cx="15.7" cy="9" r="1.4" class="fl"/></svg></label>
   <label class="vi" title="Số ngón tay" aria-label="Số ngón tay"><input type="checkbox" id="fing" checked><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></label>
   <label class="vi" title="Vòng lặp" aria-label="Vòng lặp"><input type="checkbox" id="loopc"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></label>
@@ -255,7 +255,7 @@ body.pm.kfit .w{font-size:9px}
  <button type="button" class="btn opmore" id="openSet">Đàn MIDI · Khoá AI quét ảnh</button>
 </div>
 <section class="card stand">
- <div class="rot">📱 Bấm <b>▥ Chế độ ngang</b> để khuông nhạc và bàn phím to hết màn hình – không cần xoay máy.</div>
+ <div class="rot">Bấm <b>Chế độ ngang</b> để khuông nhạc và bàn phím to hết màn hình – không cần xoay máy.</div>
  <div class="score-head"><div><div class="score-title" id="stitle"></div><div class="score-sub" id="ssub"></div></div><div class="score-tools"><span style="font-size:10px;color:var(--muted)">Khóa Sol / Fa</span><span class="small" id="srange">–</span></div></div>
  <div class="sheet" id="sheet"><div id="svgbox"><p class="wait">Đang tải bộ vẽ nốt nhạc…</p></div></div>
 </section>
@@ -270,12 +270,12 @@ body.pm.kfit .w{font-size:9px}
   <h2>Kiểm tra &amp; sửa bản nhạc</h2>
   <div class="sub">Bấm vào một ô nhịp trên khuông để chọn ô luyện; ô đó hiện ở đây thành khuông lớn – chạm vào nốt để sửa cao độ, trường độ, ngón tay. Đặt cạnh ảnh gốc để so từng ô.</div>
   <div class="chips" id="errs"></div>
-  <div class="row"><button id="verify" disabled>🔍 AI soát lại với ảnh gốc</button><button id="savebtn">💾 Lưu vào thư viện</button><span class="sub" id="savest"></span></div>
+  <div class="row"><button id="verify" disabled>AI soát lại với ảnh gốc</button><button id="savebtn">Lưu vào thư viện</button><span class="sub" id="savest"></span></div>
   <div id="medit"></div>
   <div class="imgs" id="orig"></div>
   <details id="edit"><summary>Thông tin bài (tên, nhịp, hoá biểu)</summary>
     <div class="row"><label class="f">Tên bài<input type="text" id="eTitle"></label><label class="f">Số phách<input type="number" id="eBeats" min="1" max="16" style="width:80px"></label><label class="f">Loại phách<select id="eBt"><option>2</option><option selected>4</option><option>8</option><option>16</option></select></label><label class="f">Hoá biểu<select id="eKey"></select></label><label class="f">Ô lấy đà (nốt đen)<input type="number" id="ePick" min="0" step="0.25" style="width:110px"></label></div>
-    <div class="row" style="margin-top:8px"><button id="eApply">↻ Áp dụng</button></div>
+    <div class="row" style="margin-top:8px"><button id="eApply">Áp dụng</button></div>
   </details>
 </section>
 
@@ -284,7 +284,7 @@ body.pm.kfit .w{font-size:9px}
   <div>
     <h2>Quét bản nhạc bằng AI</h2>
     <p class="sub" style="margin:0">AI đọc từng ô nhịp của khuông trên (tay phải) và khuông dưới (tay trái), giữ số ngón tay in trên sheet, rồi tự soát lại hai lượt với ảnh gốc. Ô nào lệch phách hiện đỏ để bạn sửa. Bài quét xong tự lưu vào thư viện. Khoá API nhập ở ⚙ Cài đặt.</p>
-    <div class="row" style="margin-top:10px"><button class="pri" id="scan" disabled>✨ Quét bằng AI</button><span id="scanst">Chưa chọn ảnh</span></div>
+    <div class="row" style="margin-top:10px"><button class="pri" id="scan" disabled>Quét bằng AI</button><span id="scanst">Chưa chọn ảnh</span></div>
     <ul class="log" id="scanlog"></ul>
   </div>
 </section>
@@ -305,17 +305,17 @@ body.pm.kfit .w{font-size:9px}
 <dialog id="libDlg">
  <div class="modal-head"><div><h2>Thư viện bài hát</h2><div class="sub" id="libst">Đang mở thư viện…</div></div><button class="icon" id="closeLib" aria-label="Đóng">×</button></div>
  <div class="modal-body" id="lib"></div>
- <div class="modal-foot"><button class="btn" id="saveCur">＋ Lưu bài đang mở</button><button class="btn" id="bk">↓ Sao lưu thư viện</button><label class="btn file">↑ Khôi phục từ tệp<input id="rs" type="file" accept=".json,application/json" aria-label="Khôi phục thư viện"></label><button class="btn" id="goscan">📷 Quét ảnh sheet</button><label class="btn file">📄 Mở MusicXML<input id="file" type="file" accept=".xml,.musicxml,.mxl" aria-label="Mở tệp MusicXML"></label></div>
+ <div class="modal-foot"><button class="btn" id="saveCur">Lưu bài đang mở</button><button class="btn" id="bk">Sao lưu thư viện</button><label class="btn file">Khôi phục từ tệp<input id="rs" type="file" accept=".json,application/json" aria-label="Khôi phục thư viện"></label><button class="btn" id="goscan">Quét ảnh sheet</button><label class="btn file">Mở MusicXML<input id="file" type="file" accept=".xml,.musicxml,.mxl" aria-label="Mở tệp MusicXML"></label></div>
 </dialog>
 
 <dialog id="setDlg">
  <div class="modal-head"><h2>Cài đặt</h2><button class="icon" id="closeSet" aria-label="Đóng">×</button></div>
  <div class="modal-body">
-  <div class="setgroup" id="midiGroup"><h3>Đàn MIDI</h3><div class="row"><button class="btn" id="midi">🎹 Kết nối đàn MIDI</button><label class="check"><input type="checkbox" id="midisnd"> Phát tiếng khi đánh MIDI</label></div><div class="sub" id="midist" style="margin-top:4px">Chưa kết nối MIDI</div></div>
+  <div class="setgroup" id="midiGroup"><h3>Đàn MIDI</h3><div class="row"><button class="btn" id="midi">Kết nối đàn MIDI</button><label class="check"><input type="checkbox" id="midisnd"> Phát tiếng khi đánh MIDI</label></div><div class="sub" id="midist" style="margin-top:4px">Chưa kết nối MIDI</div></div>
   <div class="setgroup"><h3>Đồng bộ mọi thiết bị</h3>
    <p class="sub" style="margin-top:0">Bài lưu trên máy này tự có trên điện thoại, iPad và máy khác (lưu vào Google Sheet của bạn). Ảnh gốc chỉ giữ trên máy đã quét.</p>
    <div class="row"><label class="f" style="flex:1 1 260px">Link đồng bộ<input type="text" id="syncUrl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec"></label></div>
-   <div class="row" style="margin-top:8px"><button class="btn dark" id="syncSave">Lưu link</button><button class="btn" id="syncNow">↻ Đồng bộ ngay</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn dark" id="syncSave">Lưu link</button><button class="btn" id="syncNow">Đồng bộ ngay</button></div>
    <div class="sub" id="syncst" style="margin-top:6px">Chưa bật đồng bộ</div></div>
   <div class="setgroup"><h3>AI quét ảnh sheet</h3>
    <p class="sub" style="margin-top:0">Quét ảnh dùng khoá API Claude của bạn (tạo tại console.anthropic.com → API Keys, tính phí theo lượt dùng). Khoá chỉ lưu trong trình duyệt của máy này.</p>
@@ -532,7 +532,7 @@ function tone(midi,when=0,len=0,vel=.8){
 function tick(when,accent){const a=audio(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=accent?1600:1050;g.gain.setValueAtTime(.12,when);g.gain.exponentialRampToValueAtTime(.001,when+.05);o.connect(g).connect(master);o.start(when);o.stop(when+.06)}
 
 /* ---------- Trạng thái ---------- */
-let pauseAt=null;let VF=null,S=null,cur=null,mode='wait',hand='R',names='c',run=null,cnt={ok:0,bad:0,miss:0,err:[]},oct=4,selM=-1;
+const IC_PLAY='<svg viewBox="0 0 24 24" class="pl"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l10.6-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg>',IC_PAUSE='<svg viewBox="0 0 24 24" class="pl"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';let pauseAt=null;let VF=null,S=null,cur=null,mode='wait',hand='R',names='c',run=null,cnt={ok:0,bad:0,miss:0,err:[]},oct=4,selM=-1;
 const keys={},held={};
 const nameOf=m=>names==='none'?'':names==='c'?(m%12===0?'C'+(m/12-1):''):(names==='vn'?VN:NM)[m%12];
 const fullName=m=>VN[m%12]+' ('+NM[m%12]+(Math.floor(m/12)-1)+')';
@@ -542,13 +542,17 @@ const showF=()=>$('fing').checked;
 const LAND={matches:false};
 const PM=()=>document.body.classList.contains('pm');
 /* Khuông chiếm từ y≈20 đến y≈330 trong khung 360 – ở chế độ ngang co vừa phần trên */
-function Z(){const u=+$('zoom').value;if(!PM())return u;const h=$('sheet').clientHeight-$('stitle').offsetHeight-4;return Math.max(.3,Math.min(2,h/H))*u}
+function pmFit(){const b=document.body,rot=b.classList.contains('rot90'),Hh=rot?innerWidth:innerHeight,ctl=$('ctl').offsetHeight,pr=document.querySelector('.practice').offsetHeight;
+ const k=+$('kbs').value;if(k){const h=$('sheet').clientHeight-4;return{z:Math.max(.3,Math.min(2,h/H)),kb:0}}
+ const kbMin=Hh*(Hh<500?.38:.4),avail=Hh-ctl-pr-kbMin-28,z=Math.max(.3,Math.min(avail/H,Hh<500?.42:.78));
+ return{z,kb:Math.round(Hh-ctl-pr-H*z-28)}}
+function Z(){const u=+$('zoom').value;if(!PM())return u;return pmFit().z*u}
 function pmLayout(){
  const b=document.body;if(!PM()){b.classList.remove('rot90');return}
  const vw=innerWidth,vh=innerHeight,rot=vh>vw;b.classList.toggle('rot90',rot);
  const W=rot?vh:vw,Hh=rot?vw:vh,r=document.documentElement.style;
  r.setProperty('--vw',vw+'px');r.setProperty('--pw',W+'px');r.setProperty('--ph',Hh+'px');
- const k=+$('kbs').value||(Hh<500?.36:.42);r.setProperty('--kbh',Math.round(Hh*k)+'px');
+ const k=+$('kbs').value;if(k)r.setProperty('--kbh',Math.round(Hh*k)+'px');else{try{r.setProperty('--kbh',Math.max(90,pmFit().kb)+'px')}catch(e){r.setProperty('--kbh',Math.round(Hh*.4)+'px')}}
 }
 async function pmOn(){
  document.body.classList.add('pm');stop(true);
@@ -714,10 +718,10 @@ function counters(){$('cOk').textContent=cnt.ok;$('cBad').textContent=cnt.bad;$(
 
 /* ---------- Engine ---------- */
 function resetMarks(){for(const n of S.notes){rmC(n,'ok','miss','curR','curL','dim');if(mode!=='listen'&&!isTarget(n))addC(n,'dim');delete n.state;delete n.done;delete n.sch;delete n.lit}}
-function stop(silent){if(!silent)clearTimeout(autoT);if(run&&stt){stt.ms+=Math.min(Date.now()-run.began,36e5);if(run.mode!=='listen'){stt.ok+=cnt.ok;stt.bad+=cnt.bad;stt.miss+=cnt.miss}saveStats();drawStats()}if(run){cancelAnimationFrame(run.raf);run=null}for(const m in held)release(+m);hints([]);$('start').textContent='▶';$('start').setAttribute('aria-label','Bắt đầu');if(!silent)say('Đã dừng')}
+function stop(silent){if(!silent)clearTimeout(autoT);if(run&&stt){stt.ms+=Math.min(Date.now()-run.began,36e5);if(run.mode!=='listen'){stt.ok+=cnt.ok;stt.bad+=cnt.bad;stt.miss+=cnt.miss}saveStats();drawStats()}if(run){cancelAnimationFrame(run.raf);run=null}for(const m in held)release(+m);hints([]);$('start').innerHTML=IC_PLAY;$('start').setAttribute('aria-label','Bắt đầu');if(!silent)say('Đã dừng')}
 function start(from=0,to=null,keep=null){
  stop(true);audio();pauseAt=null;if(!keep){cnt={ok:0,bad:0,miss:0,err:[]};counters();resetMarks()}else for(const n of S.notes){rmC(n,'curR','curL');delete n.lit;delete n.sch}setCursor(from);
- run={mode,hand,bpm:+$('bpm').value,began:Date.now(),from,f0:keep?keep.f0:from,to:to??S.total};$('start').textContent='Ⅱ';$('start').setAttribute('aria-label','Tạm dừng');
+ run={mode,hand,bpm:+$('bpm').value,began:Date.now(),from,f0:keep?keep.f0:from,to:to??S.total};$('start').innerHTML=IC_PAUSE;$('start').setAttribute('aria-label','Tạm dừng');
  const inR=n=>n.start>=run.from-EPS&&n.start<run.to-EPS;
  if(mode==='wait'){
   const t=S.notes.filter(n=>isTarget(n)&&inR(n)),gs=[];for(const n of t){const g=gs[gs.length-1];if(g&&Math.abs(g[0].start-n.start)<EPS)g.push(n);else gs.push([n])}
@@ -1020,7 +1024,7 @@ function renderLib(){
  if(!lib.length){$('lib').innerHTML='<p class="empty">Chưa có bài nào. Quét ảnh sheet hoặc mở tệp MusicXML – bài sẽ tự vào đây.</p>';return}
  const list=[...lib].sort((a,b)=>(b.last||b.updated||0)-(a.last||a.updated||0));
  $('lib').innerHTML=list.map(r=>{const d=new Date(r.last||r.updated||0);return `<div class="li${cur&&cur.id===r.id?' on':''}" data-id="${esc(r.id)}"><div><b>${esc(r.title||'Bài nhạc')}</b><div class="sub">${(r.measures||[]).length} ô nhịp · ${r.last?'luyện':'lưu'} ${d.getDate()}/${d.getMonth()+1}${r.best?' · cao nhất '+(+r.best)+' điểm':''}${r.pics?.length?' · có ảnh gốc':''}</div></div>
- <div class="act"><button data-a="open">▶ Luyện</button><button data-a="ren">Đổi tên</button><button data-a="del">Xoá</button></div></div>`}).join('');
+ <div class="act"><button data-a="open">Luyện</button><button data-a="ren">Đổi tên</button><button data-a="del">Xoá</button></div></div>`}).join('');
 }
 $('lib').onclick=async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('.li'),id=row.dataset.id,r=lib.find(x=>x.id===id);if(!r)return;
@@ -1032,8 +1036,8 @@ $('lib').onclick=async e=>{
 };
 function fillSongSel(){
  const sel=$('song');const opts=PRESETS.map((p,i)=>`<option value="p${i}">${esc(p.title)}</option>`).join('');
- const mine=[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(r=>`<option value="${esc(r.id)}">📒 ${esc(r.title||'Bài nhạc')}</option>`).join('');
- const extra=cur&&!cur.preset&&!lib.some(r=>r.id===cur.id)?`<option value="_cur">✏️ ${esc(cur.title)}</option>`:'';
+ const mine=[...lib].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(r=>`<option value="${esc(r.id)}">${esc(r.title||'Bài nhạc')}</option>`).join('');
+ const extra=cur&&!cur.preset&&!lib.some(r=>r.id===cur.id)?`<option value="_cur">${esc(cur.title)} (chưa lưu)</option>`:'';
  sel.innerHTML=`<optgroup label="Bài mẫu">${opts}</optgroup>`+(mine||extra?`<optgroup label="Thư viện của bạn">${mine}${extra}</optgroup>`:'');
  sel.value=cur?(cur.preset?cur.id:lib.some(r=>r.id===cur.id)?cur.id:'_cur'):'p0';
 }
@@ -1234,7 +1238,7 @@ function pauseRun(){
  const r=run;if(!r){return}let p=null;
  if(r.mode==='wait'){const g=r.groups[r.gi];p=g?g[0].start:null}else p=Math.max(r.from,(audio().currentTime-r.t0)/unitSec());
  stop(true);
- if(p!=null&&p<r.to-EPS){const ns=S.notes.filter(n=>n.start<=p+EPS&&n.start>=r.from-EPS).map(n=>n.start);pauseAt={pos:ns.length?Math.max(...ns):r.from,to:r.to,f0:r.f0};setCursor(pauseAt.pos);say('Đã dừng ở đây – bấm ▶ để chơi tiếp')}else say('Đã dừng');
+ if(p!=null&&p<r.to-EPS){const ns=S.notes.filter(n=>n.start<=p+EPS&&n.start>=r.from-EPS).map(n=>n.start);pauseAt={pos:ns.length?Math.max(...ns):r.from,to:r.to,f0:r.f0};setCursor(pauseAt.pos);const at=S.notes.filter(n=>n.start<=pauseAt.pos+EPS&&n.start+n.dur>pauseAt.pos+EPS);hints(at);for(const n of S.notes)rmC(n,'curR','curL');at.forEach(n=>addC(n,'cur'+n.hand));say('Đã dừng ở '+at.filter(n=>Math.abs(n.start-pauseAt.pos)<EPS).map(n=>fullName(n.midi)).join(' + ')+' – bấm ▶ để chơi tiếp')}else say('Đã dừng');
 }
 $('start').onclick=()=>{if(run)pauseRun();else if(pauseAt){const p=pauseAt;start(p.pos,p.to,p)}else startRange()};
 $('reset').onclick=()=>{stop(true);pauseAt=null;resetMarks();setCursor(0);cnt={ok:0,bad:0,miss:0,err:[]};counters();say('Đã làm lại từ đầu')};

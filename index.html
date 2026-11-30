@@ -797,9 +797,9 @@ function drawErrs(){
 $('errs').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pickM(+b.dataset.m);$('medit').scrollIntoView({behavior:'smooth',block:'nearest'})}};
 $('svgbox').addEventListener('click',e=>{
  let hit=null;
- if(S?.elmap){let best=1e9;for(const id in S.elmap){const el=S.elmap[id];if(!el)continue;const b=el.getBoundingClientRect();if(!b.width)continue;if(e.clientX>=b.left-6&&e.clientX<=b.right+6&&e.clientY>=b.top-8&&e.clientY<=b.bottom+8){const d=Math.abs(e.clientX-(b.left+b.width/2));if(d<best){best=d;hit={id}}}}}
+ if(S?.elmap){let best=1e9;for(const id in S.elmap){const el=S.elmap[id];if(!el)continue;const b=el.getBoundingClientRect();if(!b.width)continue;if(e.clientX>=b.left-6&&e.clientX<=b.right+6&&e.clientY>=b.top-12&&e.clientY<=b.bottom+12){const d=Math.abs(e.clientX-(b.left+b.width/2));if(d<best){best=d;hit={id}}}}}
  if(hit&&!run){const ns=S.notes.filter(n=>(n.els||[]).includes(hit.id));if(ns.length){hints(ns);ns.forEach(n=>{tone(n.midi,0,.6,.7);flash(n.midi,'down',500)});say(ns.map(n=>fullName(n.midi)+(n.f?' · ngón '+n.f:'')).join(' + '));const fk=keys[ns[0].midi];if(fk){const kw=$('kbwrap');if(fk.offsetLeft<kw.scrollLeft||fk.offsetLeft>kw.scrollLeft+kw.clientWidth-40)kw.scrollLeft=fk.offsetLeft-kw.clientWidth/2}}}
- const r=e.target.closest('.mhit');if(r&&!run){const keepH=hit;pickM(+r.dataset.m);if(keepH){const ns=S.notes.filter(n=>(n.els||[]).includes(keepH.id));if(ns.length)hints(ns)}}
+ const r=e.target.closest('.mhit');if(r&&!run){const keepH=hit;pickM(+r.dataset.m);if(keepH){const ns=S.notes.filter(n=>(n.els||[]).includes(keepH.id));if(ns.length){hints(ns);say(ns.map(n=>fullName(n.midi)+(n.f?' · ngón '+n.f:'')).join(' + '))}}}
 });
 function pickM(i){if(i!==selM){edI=-1;edP=0}selM=i;document.querySelectorAll('#svgbox .mhit').forEach(r=>r.classList.toggle('msel',+r.dataset.m===i));drawMEdit();if(i>=0&&S&&i<S.mstart.length){$('sec').checked=true;setRange(i,i);say('Đã chọn ô '+mNum(i)+' · bấm ▶ để luyện')}}
 /* ---------- Sửa ô nhịp bằng nốt nhạc (không cần gõ chữ) ---------- */

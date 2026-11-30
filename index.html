@@ -1042,7 +1042,7 @@ $('savebtn').onclick=()=>{if(!cur)return;if(cur.preset){cur={...cur,id:null,pres
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const rec=await readFile(f);openRec(rec);persist(rec);say('Đã mở “'+rec.title+'” – '+S.notes.length+' nốt, đã lưu vào thư viện','ok')}catch(err){say('Lỗi: '+err.message,'bad')}e.target.value=''};
 
 /* ---------- Đồng bộ thư viện giữa các thiết bị (Google Apps Script) ---------- */
-const SYNC_DEFAULT='';
+const SYNC_DEFAULT='https://script.google.com/macros/s/AKfycbzFoH4EcZbWGoC9pECRftK5sHU1VGjfGAvDfzfopEFn3oElGZj_0XkYh7Z-wi0apeb2Fg/exec';
 let syncUrl='',syncQ={put:{},del:{}},syncT=null,syncBusy=false,pulling=false;
 const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const syncSay=t=>{const e=$('syncst');if(e)e.textContent=t};

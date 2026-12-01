@@ -205,6 +205,15 @@ body.pm.kfit .w{font-size:9px}
 .chord .nb{font-size:12px;font-weight:600;height:32px}
 #check .ned .seg button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;padding:7px 12px}#check .ned .seg button:last-child{border-right:0}#check .ned .seg button.on{background:var(--ink);color:#fff}
 #check .ned .nb{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 6px}#check .ned .nb.fg{border-radius:50%;padding:0}#check .ned .nb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* Tab Tay đàn chibi */
+.hands{display:none;position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:5;overflow:hidden}
+body.handtab .hands{display:block}
+body.handtab #check,body.handtab #scancard,body.handtab #progsec{display:none}
+body.handtab .w[data-f]::before,body.handtab .b[data-f]::before{display:none}
+body.handtab:not(.pm) .kb{height:clamp(124px,16vw,190px);margin-bottom:clamp(58px,7vw,86px)}
+body.handtab.pm .kb{height:calc(var(--kbh,44vh)*.72);min-height:70px;margin-bottom:calc(var(--kbh,44vh)*.28)}
+body.handtab .kbwrap{background:linear-gradient(#efe9e2,#f7f3ee 40%,#fafaf8)}
+.hands text{font-family:"Be Vietnam Pro",Arial,sans-serif;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -214,7 +223,7 @@ body.pm.kfit .w{font-size:9px}
  <div class="brand"><div class="mark" aria-hidden="true">♬</div><div><h1>Mei Piano</h1><div class="slogan">Chỉ cần bạn tốt hơn hôm qua <b>1%.</b></div></div></div>
  <div class="head-actions"><button class="quiet" id="openLib">Thư viện <span class="count" id="libc">0</span></button><button class="quiet hide-s" id="openHelp">Hướng dẫn</button></div>
 </header>
-<nav><span class="current">Luyện đàn</span><span id="navLib" role="button" tabindex="0">Thư viện bài hát</span><span id="navProg" role="button" tabindex="0">Theo dõi tiến bộ</span><span id="navHelp" role="button" tabindex="0">Kiến thức &amp; Mẹo</span></nav>
+<nav><span class="current" id="navPlay" role="button" tabindex="0">Luyện đàn</span><span id="navHands" role="button" tabindex="0">Tay đàn chibi</span><span id="navLib" role="button" tabindex="0">Thư viện bài hát</span><span id="navProg" role="button" tabindex="0">Theo dõi tiến bộ</span><span id="navHelp" role="button" tabindex="0">Kiến thức &amp; Mẹo</span></nav>
 <div class="workspace">
 <main>
 <div id="play">
@@ -686,6 +695,7 @@ function drawKeys(){
  const bw=58/whites.length;
  for(let m=lo;m<=hi;m++)if([1,3,6,8,10].includes(m%12)){const i=whites.indexOf(m-1),d=document.createElement('div');d.className='b';d.dataset.m=m;d.style.left=((i+1)/whites.length*100-bw/2)+'%';d.style.width=bw+'%';kb.appendChild(d);keys[m]=d}
  const c4=keys[60];if(c4)$('kbwrap').scrollLeft=c4.offsetLeft-$('kbwrap').clientWidth/2+40;
+ handsMount();
 }
 function flash(m,cls,ms=260){const k=keys[m];if(!k)return;k.classList.add(cls);setTimeout(()=>k.classList.remove(cls),ms)}
 function hints(list){
@@ -695,7 +705,7 @@ function hints(list){
  if(list.length&&(PM()||$('kbwrap').scrollWidth>$('kbwrap').clientWidth+4)){const ks=list.map(n=>keys[n.midi]).filter(Boolean);if(ks.length){const a=Math.min(...ks.map(k=>k.offsetLeft)),z=Math.max(...ks.map(k=>k.offsetLeft+k.offsetWidth)),w=$('kbwrap'),pad=w.clientWidth*.15;if(a<w.scrollLeft+pad||z>w.scrollLeft+w.clientWidth-pad)w.scrollLeft=(a+z)/2-w.clientWidth/2}}
  const t=list.filter(isTarget);$('next').textContent=t.length?[...new Map(t.map(n=>[n.midi,fullName(n.midi)+(n.f?' · ngón '+n.f:'')])).values()].join(' + '):'–';
 }
-function autoPlay(n,when){tone(n.midi,when,n.dur*unitSec()*.95,.6);const dl=Math.max(0,(when-audio().currentTime)*1000);setTimeout(()=>flash(n.midi,'auto',Math.max(150,n.dur*unitSec()*900)),dl)}
+function autoPlay(n,when){if(hOn){HP.push({n,a:when,b:when+Math.max(.09,n.dur*unitSec()*.86)});if(HP.length>400)HP.splice(0,200)}tone(n.midi,when,n.dur*unitSec()*.95,.6);const dl=Math.max(0,(when-audio().currentTime)*1000);setTimeout(()=>flash(n.midi,'auto',Math.max(150,n.dur*unitSec()*900)),dl)}
 
 /* ---------- Người chơi nhấn phím ---------- */
 function press(m,src){if(held[m])return;held[m]=(src!=='midi'||$('midisnd').checked)?tone(m):{stop(){}};keys[m]?.classList.add('down');if(!run&&edKey(m))return;if(!run||mode==='listen')return;judge(m)}
@@ -1334,6 +1344,115 @@ const shiftR=d=>{if(!S)return;stop(true);$('sec').checked=true;const[a,b]=rangeA
 $('mPrv').onclick=()=>shiftR(-1);$('mNxt').onclick=()=>shiftR(1);
 $('loopc').onchange=e=>{if(e.target.checked)$('autoN').checked=false};$('autoN').onchange=e=>{if(e.target.checked){$('loopc').checked=false;viSync();if(!$('sec').checked){$('sec').checked=true;drawRange()}}};
 loadStats();
+
+/* ---------- Tab "Tay đàn chibi": đôi tay chibi bấm phím, chuyển động mềm theo lò xo ---------- */
+const HP=[],SVGNS='http://www.w3.org/2000/svg';
+let hOn=false,hSvg=null,hRaf=0,hLast=0,hT=0,hWI={},hN=0;
+/* độ dài, độ to, độ lùi khớp của từng ngón (1 cái … 5 út), đơn vị U */
+const HF={1:{len:1.2,w:.98,ky:1.05},2:{len:1.66,w:.86,ky:.12},3:{len:1.84,w:.88,ky:0},4:{len:1.7,w:.84,ky:.12},5:{len:1.32,w:.76,ky:.36}};
+const HC={R:{cuff:'#f9a23f',band:'#ffdcae',tag:'#e8650a'},L:{cuff:'#4fc47e',band:'#c6f0d4',tag:'#15924a'}};
+const SKIN='#ffe3d3',SKO='#e8a185';
+const HS={R:{h:'R'},L:{h:'L'}};
+const isBlk=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
+const hX=m=>isBlk(m)?(hWI[m-1]!=null?hWI[m-1]+1:null):(hWI[m]!=null?hWI[m]+.5:null);
+const hSlot=(h,f)=>h==='R'?f-1:5-f;
+function sv(t,a,p){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function at(e,a){for(const k in a)e.setAttribute(k,a[k])}
+/* lò xo giảm chấn tới hạn: bắt đầu êm, dừng êm, không giật */
+function spr(o,k,tgt,om,dt){if(o[k]==null||!isFinite(o[k])){o[k]=tgt;o[k+'v']=0;return}let x=o[k],v=o[k+'v']||0;const n=Math.ceil(dt/.006),d=dt/n;for(let i=0;i<n;i++){v+=(om*om*(tgt-x)-2*om*v)*d;x+=v*d}o[k]=x;o[k+'v']=v}
+function hBuild(h){
+ const g=sv('g',{},hSvg),sh=sv('g',{opacity:.15,fill:'#4a2b1e',stroke:'#4a2b1e'},g),ol=sv('g',{fill:SKO,stroke:SKO},g),fl=sv('g',{fill:SKIN,stroke:SKIN},g),tp=sv('g',{},g);
+ const E={g,shF:[],olF:[],flF:[],nail:[],tag:[],tagC:[],tagT:[],rip:[],dim:[]};
+ for(let i=0;i<5;i++){E.shF.push(sv('line',{'stroke-linecap':'round'},sh));E.olF.push(sv('line',{'stroke-linecap':'round'},ol));E.flF.push(sv('line',{'stroke-linecap':'round'},fl))}
+ E.shP=sv('rect',{},sh);E.olP=sv('rect',{},ol);E.flP=sv('rect',{stroke:'none'},fl);
+ for(let i=0;i<4;i++)E.dim.push(sv('path',{fill:'none',stroke:'#f0b49c','stroke-linecap':'round'},tp));
+ E.hi=sv('ellipse',{fill:'#fff',opacity:.4},tp);
+ E.blush=[0,1].map(()=>sv('ellipse',{fill:'#ffb3b3',opacity:.35},tp));
+ E.cuff=sv('rect',{fill:HC[h].cuff},tp);E.band=sv('rect',{fill:HC[h].band},tp);E.heart=sv('path',{fill:'#fff',opacity:.9},tp);
+ for(let i=0;i<5;i++){E.rip.push(sv('circle',{fill:'none',stroke:HC[h].tag,opacity:0},tp));E.nail.push(sv('ellipse',{fill:'#fff6f0',stroke:'#f4bfa9'},tp));
+  const t=sv('g',{opacity:0},tp);E.tag.push(t);E.tagC.push(sv('circle',{fill:HC[h].tag,stroke:'#fff'},t));const tx=sv('text',{},t);tx.textContent=i+1;E.tagT.push(tx)}
+ HS[h].E=E;HS[h].F=[1,2,3,4,5].map(f=>({f}));
+}
+function handsMount(){
+ const kb=$('kb');if(!kb)return;
+ if(!hSvg){hSvg=document.createElementNS(SVGNS,'svg');hSvg.setAttribute('class','hands');hSvg.setAttribute('aria-hidden','true');hBuild('L');hBuild('R')}
+ kb.appendChild(hSvg);
+ const ws=Object.keys(keys).map(Number).filter(m=>!isBlk(m)).sort((a,b)=>a-b);hWI={};ws.forEach((m,i)=>hWI[m]=i);hN=ws.length;
+ for(const h of['R','L']){const H=HS[h];H.dy=0;H.dyv=0;if(H.F)H.F.forEach(F=>{F.x=null;F.y=null})}
+}
+function hIdleBase(h){
+ const from=run?run.from:pauseAt?pauseAt.pos:(secOn()?practiceRange()[0]:0);
+ const n=S.notes.find(n=>n.hand===h&&n.start>=from-EPS&&n.f&&hX(n.midi)!=null)||S.notes.find(n=>n.hand===h&&n.f&&hX(n.midi)!=null);
+ if(n)return hX(n.midi)-.5-hSlot(h,n.f);
+ const c=hX(h==='R'?60:48);return c==null?(h==='R'?hN/2:hN/2-5):c-.5;
+}
+function hFrame(ts){
+ hRaf=requestAnimationFrame(hFrame);
+ if(!hSvg||!hSvg.isConnected||!S||!hN)return;
+ const dt=Math.min(.05,Math.max(.001,hLast?(ts-hLast)/1000:.016));hLast=ts;hT+=dt;
+ const kb=$('kb'),KW=kb.offsetWidth,KH=kb.offsetHeight;if(!KW||!KH)return;
+ const pad=parseFloat(getComputedStyle(kb).marginBottom)||0,H2=KH+pad;if(Math.abs((hSvg._h||0)-H2)>.5){hSvg.style.height=H2+'px';hSvg._h=H2}
+ const W=KW/hN,U=Math.min(W*1.05,Math.max(KH*.12,(H2-KH*.7)/4.5)),o=Math.max(1,U*.07),now=ac?ac.currentTime:0;
+ /* những nốt tay đang bấm (p) hoặc sắp bấm (h) */
+ const A={R:new Map(),L:new Map()};
+ const put=(h,m,f,st)=>{if(hX(m)==null||(h!=='R'&&h!=='L'))return;const q=A[h].get(m);if(!q||st==='p'&&q.st!=='p')A[h].set(m,{m,f,st})};
+ for(let i=HP.length-1;i>=0;i--){const e=HP[i];if(e.b<now-.3){HP.splice(i,1);continue}if(e.a<=now&&now<e.b)put(e.n.hand,e.n.midi,e.n.f,'p')}
+ if(run&&run.mode!=='wait'&&run.t0!=null){const u=unitSec(),LA=Math.min(.42,Math.max(.16,u*.75));
+  for(const n of S.notes){if(n.start<run.from-EPS||n.start>=run.to-EPS)continue;const a=run.t0+n.start*u;if(a>now+LA)continue;const b=a+Math.max(.09,n.dur*u*.86);if(now>=b)continue;put(n.hand,n.midi,n.f,now>=a?'p':'h')}}
+ if(run&&run.mode==='wait'){const g=run.groups[run.gi];if(g)for(const n of g)if(!n.done)put(n.hand,n.midi,n.f,held[n.midi]?'p':'h')}
+ for(const k in held){const m=+k;if(A.R.has(m)){A.R.get(m).st='p';continue}if(A.L.has(m)){A.L.get(m).st='p';continue}
+  const x=hX(m);if(x==null)continue;const dR=Math.abs(x-(HS.R.bx??x)-2.5),dL=Math.abs(x-(HS.L.bx??x)-2.5),h=dR<=dL?'R':'L';
+  const s=Math.max(0,Math.min(4,Math.round(x-(HS[h].bx??x-2.5)-.5)));A[h].set(m,{m,f:h==='R'?s+1:5-s,st:'p'})}
+ for(const h of['R','L']){
+  const H=HS[h],E=H.E,list=[...A[h].values()].filter(q=>q.f>=1&&q.f<=5);
+  let bt;if(list.length){bt=list.reduce((s,q)=>s+hX(q.m)-.5-hSlot(h,q.f),0)/list.length;H.rest=bt}else bt=run?(H.rest??hIdleBase(h)):hIdleBase(h);
+  spr(H,'bx',bt,run&&run.mode!=='wait'?19:15,dt);
+  const FT=new Map();for(const q of list){const c=FT.get(q.f);if(!c||q.st==='p'&&c.st!=='p')FT.set(q.f,q)}
+  const cx=(H.bx+2.5)*W,side=h==='R'?-1:1,KY0=Math.min(KH*.7+1.75*U,H2-2.2*U);
+  /* phím đen nằm sâu: cả bàn tay nhích lên một chút */
+  let dyT=0;for(const[f,q]of FT)if(isBlk(q.m)){const need=KY0+HF[f].ky*U-KH*.45,ext=need-HF[f].len*U;if(ext>.3*U)dyT=Math.min(dyT,-(ext-.3*U))}
+  spr(H,'dy',Math.max(-KH*.3,dyT),16,dt);
+  const KY=KY0+H.dy+Math.sin(hT*1.25+(h==='R'?0:1.9))*.035*U;
+  const kn=[];
+  H.F.forEach((F,i)=>{const f=F.f,s=hSlot(h,f),hf=HF[f];
+   let kx=cx+(s-2)*W*.9,ky=KY+hf.ky*U;if(f===1){kx=cx+side*1.32*W;ky=KY+hf.ky*U}
+   kn.push([kx,ky]);
+   const q=FT.get(f);let tx,ty,pr=0,li=0,ac2=0;
+   if(q){tx=hX(q.m)*W;pr=q.st==='p'?1:0;li=pr?0:1;ac2=1;
+    ty=isBlk(q.m)?KH*.45:Math.max(KH*.65,Math.min(KH*.86,ky-hf.len*U));ty+=pr*.2*U-li*.06*U}
+   else{tx=cx+(s-2)*W+(f===1?side*.08*W:0);ty=ky-hf.len*U*.92+Math.sin(hT*1.6+f*1.3+(h==='R'?0:.8))*.04*U}
+   spr(F,'x',tx,q?36:24,dt);spr(F,'y',ty,q?36:24,dt);spr(F,'p',pr,pr?60:32,dt);spr(F,'l',li,26,dt);spr(F,'a',ac2,20,dt);
+   if(pr&&!F.was)F.rt=hT;F.was=pr;
+   const fw=hf.w*U*(1+.08*F.p+.04*F.l),ox=(.08+.22*F.l-.05*F.p)*U,oy=(.12+.3*F.l-.08*F.p)*U;
+   at(E.shF[i],{x1:kx+ox,y1:ky+oy,x2:F.x+ox,y2:F.y+oy,'stroke-width':fw});
+   at(E.olF[i],{x1:kx,y1:ky,x2:F.x,y2:F.y,'stroke-width':fw+2*o});
+   at(E.flF[i],{x1:kx,y1:ky,x2:F.x,y2:F.y,'stroke-width':fw});
+   let dx=F.x-kx,dy=F.y-ky;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const nx=F.x+dx*.05*U,ny=F.y+dy*.05*U,ang=Math.atan2(dy,dx)*180/Math.PI+90;
+   at(E.nail[i],{cx:nx,cy:ny,rx:fw*.3,ry:fw*.37,'stroke-width':Math.max(.6,o*.6),transform:`rotate(${ang.toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)})`});
+   const tr=fw*.38;at(E.tag[i],{opacity:Math.max(0,Math.min(1,F.a)).toFixed(2)});at(E.tagC[i],{cx:nx,cy:ny,r:tr,'stroke-width':Math.max(1,o*.8)});at(E.tagT[i],{x:nx,y:ny,'font-size':Math.max(8,tr*1.25)});
+   const age=hT-(F.rt??-9);if(age<.38){at(E.rip[i],{cx:F.x,cy:F.y,r:(.35+age*2.3)*U,opacity:(.55*(1-age/.38)).toFixed(2),'stroke-width':Math.max(1,U*.08)})}else E.rip[i].setAttribute('opacity',0);
+  });
+  /* lòng bàn tay mũm mĩm + cổ tay áo */
+  const xs=kn.map(k=>k[0]),L=Math.min(...xs)-.55*U,R=Math.max(...xs)+.55*U,top=KY-.42*U,ph=2.5*U,pw=R-L,rx=Math.min(1.05*U,pw/2);
+  at(E.shP,{x:L+.1*U,y:top+.16*U,width:pw,height:ph,rx});at(E.olP,{x:L,y:top,width:pw,height:ph,rx,'stroke-width':2*o});at(E.flP,{x:L,y:top,width:pw,height:ph,rx});
+  const fingers=H.F.map((F,i)=>[F.f,kn[i]]).filter(([f])=>f>1);
+  fingers.forEach(([f,k],j)=>at(E.dim[j],{d:`M${k[0]-.17*U} ${k[1]+.32*U}q${.17*U} ${.13*U} ${.34*U} 0`,'stroke-width':Math.max(.8,U*.07)}));
+  at(E.hi,{cx:L+pw*(h==='R'?.62:.38),cy:top+.55*U,rx:.55*U,ry:.22*U});
+  const by=top+1.45*U;at(E.blush[0],{cx:L+pw*.3,cy:by,rx:.32*U,ry:.18*U});at(E.blush[1],{cx:L+pw*.7,cy:by,rx:.32*U,ry:.18*U});
+  const ct=top+2.12*U,cw=pw*.86,cl=L+(pw-cw)/2;at(E.cuff,{x:cl,y:ct,width:cw,height:1.3*U,rx:.42*U});at(E.band,{x:cl,y:ct,width:cw,height:.26*U,rx:.13*U});
+  const hx=cl+cw/2,hy=ct+.68*U,r=.16*U;at(E.heart,{d:`M${hx} ${hy+r*1.3}C${hx-r*2.2} ${hy} ${hx-r*1.1} ${hy-r*1.6} ${hx} ${hy-r*.5}C${hx+r*1.1} ${hy-r*1.6} ${hx+r*2.2} ${hy} ${hx} ${hy+r*1.3}Z`});
+ }
+}
+function setHands(on){
+ hOn=on;document.body.classList.toggle('handtab',on);$('navPlay').classList.toggle('current',!on);$('navHands').classList.toggle('current',on);
+ try{localStorage.setItem('mp_hands',on?'1':'')}catch(e){}
+ cancelAnimationFrame(hRaf);hRaf=0;HP.length=0;
+ if(on){if(S)drawKeys();hLast=0;hRaf=requestAnimationFrame(hFrame)}else if(S)drawKeys();
+}
+$('navHands').onclick=()=>{if(!hOn)setHands(true)};$('navPlay').onclick=()=>{if(hOn)setHands(false)};
+for(const id of['navHands','navPlay'])$(id).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(id).onclick()}};
+document.addEventListener('visibilitychange',()=>{if(!hOn)return;cancelAnimationFrame(hRaf);if(!document.hidden){hLast=0;hRaf=requestAnimationFrame(hFrame)}});
+try{if(localStorage.getItem('mp_hands')==='1')setTimeout(()=>setHands(true),0)}catch(e){}
 
 /* ---------- Khởi động ---------- */
 let lastZ=0,rT=null;
